@@ -54,8 +54,10 @@
   function syncRailButton() {
     const btn = document.getElementById('railFullscreenBtn');
     if (!btn) return;
+    const i18n = window.ItachikutsuI18n;
+    const t = (s) => (i18n ? i18n.t(s) : s);
     btn.setAttribute('aria-pressed', isFullscreen ? 'true' : 'false');
-    btn.setAttribute('aria-label', isFullscreen ? '全画面表示を解除' : '全画面表示に切り替え');
+    btn.setAttribute('aria-label', t(isFullscreen ? '全画面表示を解除' : '全画面表示に切り替え'));
     const label = btn.querySelector('.rail-fs-label');
     if (label) label.textContent = isFullscreen ? 'EXIT FULLSCREEN' : 'FULLSCREEN';
   }
@@ -65,12 +67,13 @@
     if (!actions) return;
     let btn = document.getElementById('railFullscreenBtn');
     if (!btn) {
+      const i18n = window.ItachikutsuI18n;
       btn = document.createElement('button');
       btn.type = 'button';
       btn.id = 'railFullscreenBtn';
       btn.className = 'smallbtn rail-fs-btn';
       btn.setAttribute('aria-pressed', 'false');
-      btn.setAttribute('aria-label', '全画面表示に切り替え');
+      btn.setAttribute('aria-label', i18n ? i18n.t('全画面表示に切り替え') : '全画面表示に切り替え');
       btn.innerHTML =
         '<span class="nav-icon" aria-hidden="true">' +
         '<svg class="rail-fs-enter" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg>' +
@@ -135,6 +138,9 @@
     mountRailFullscreenButton();
     reportScreenMode();
   });
+  if (window.ItachikutsuI18n) {
+    window.ItachikutsuI18n.onChange(syncRailButton);
+  }
 
   window.addEventListener('message', (e) => {
     if (e.source !== window.parent || e.origin !== location.origin) return;

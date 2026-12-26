@@ -35,8 +35,10 @@
   karaoke.preload = 'none';
   karaoke.loop = false;
   let karaokeActive = false, karaokeNumber = '', karaokeListener = null;
+  const I18N = typeof window !== 'undefined' && window.ItachikutsuI18n ? window.ItachikutsuI18n : null;
+  const T = s => (I18N ? I18N.t(s) : String(s ?? ''));
   const karaokeStatus = (playing=karaokeActive) => {
-    try {karaokeListener?.({number:karaokeNumber,title:karaokeTracks[karaokeNumber]?.title||'',playing})} catch {}
+    try {karaokeListener?.({number:karaokeNumber,title:T(karaokeTracks[karaokeNumber]?.title||''),playing})} catch {}
   };
   let songActive = false;
   song.addEventListener('ended', () => {songActive=false;unlockMusic()});
@@ -240,8 +242,31 @@
   const enabled = $('seEnabled');
   const seVolume = $('seVolume');
   const bgmVolume = $('bgmVolume');
-  panel.insertAdjacentHTML?.('afterbegin','<label>音モード <select id="soundMode" aria-label="音モード"><option value="on">ON</option><option value="off">OFF</option></select></label>');
+  panel.insertAdjacentHTML?.('afterbegin','<label id="soundModeLabel"><span class="sound-label-text">音モード</span> <select id="soundMode" aria-label="音モード"><option value="on">ON</option><option value="off">OFF</option></select></label>');
   const soundMode = $('soundMode');
+  function syncSoundPanelLabels(){
+    if(!panel)return;
+    panel.setAttribute('aria-label',T('音の設定'));
+    const strong=panel.querySelector('strong');
+    if(strong)strong.textContent=T('音の設定');
+    const modeLabelText=panel.querySelector('#soundModeLabel .sound-label-text');
+    if(modeLabelText)modeLabelText.textContent=T('音モード');
+    if(soundMode)soundMode.setAttribute('aria-label',T('音モード'));
+    const setCtrlLabel=(el,jaKey)=>{
+      const lbl=el?.closest?.('label');
+      if(!lbl)return;
+      for(const node of lbl.childNodes){
+        if(node.nodeType===3 && node.nodeValue.trim()){node.nodeValue=T(jaKey)+' ';break;}
+      }
+    };
+    setCtrlLabel(enabled,'効果音');
+    setCtrlLabel(seVolume,'SE音量');
+    setCtrlLabel(bgmVolume,'BGM音量');
+    const note=panel.querySelector('p');
+    if(note)note.textContent=T('音楽は最初の操作後に再生されます。');
+  }
+  syncSoundPanelLabels();
+  I18N?.onChange(syncSoundPanelLabels);
   soundMode.value = settings.masterEnabled?'on':'off';
   soundMode.addEventListener('change',()=>{
     settings.masterEnabled=soundMode.value==='on';

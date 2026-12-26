@@ -756,6 +756,25 @@
       text-align: center;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.78);
     }
+
+    /* English shell typography & compact spacing */
+    html[lang="en"] #fullscreen-rec,
+    html[lang="en"] #pwa-install-btn,
+    html[lang="en"] #save-backup-btn,
+    html[lang="en"] #pwa-update-banner,
+    html[lang="en"] #pwa-offline-badge,
+    html[lang="en"] #pwa-cache-status,
+    html[lang="en"] #rotate-guide,
+    html[lang="en"] .shell-dialog,
+    html[lang="en"] .shell-btn,
+    html[lang="en"] #fs-toast {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0.02em;
+    }
+
+    html[lang="en"] .shell-dialog h2 {
+      letter-spacing: 0.03em;
+    }
   </style>
 </head>
 <body>
@@ -822,7 +841,7 @@
   </div>
 
   <div id="pwa-update-banner" role="region" aria-label="アップデート通知" hidden>
-    <span>◆ 新しいバージョンが利用可能です（セーブデータは維持されます）</span>
+    <span id="pwa-update-text">◆ 新しいバージョンが利用可能です（セーブデータは維持されます）</span>
     <div class="pwa-update-actions">
       <button id="pwa-update-now" type="button">今すぐ更新</button>
       <button id="pwa-update-later" type="button">あとで</button>
@@ -832,13 +851,13 @@
   <div id="fs-guide-backdrop" class="shell-backdrop" hidden>
     <section id="fs-guide-dialog" class="shell-dialog" role="dialog" aria-modal="true" aria-labelledby="fs-guide-title">
       <h2 id="fs-guide-title">大画面（全画面）でプレイする方法</h2>
-      <p>iPhone / iPad のブラウザーではボタンからの全画面切替に対応していないため、ホーム画面に追加して起動するとアドレスバーなしの大画面でプレイできます。</p>
+      <p id="fs-guide-intro">iPhone / iPad のブラウザーではボタンからの全画面切替に対応していないため、ホーム画面に追加して起動するとアドレスバーなしの大画面でプレイできます。</p>
       <ol>
-        <li>画面下の共有ボタン（□↑）をタップ</li>
-        <li>「ホーム画面に追加」を選択して追加</li>
-        <li>ホーム画面の「鼬窟」アイコンから起動</li>
+        <li id="fs-guide-step1">画面下の共有ボタン（□↑）をタップ</li>
+        <li id="fs-guide-step2">「ホーム画面に追加」を選択して追加</li>
+        <li id="fs-guide-step3">ホーム画面の「鼬窟」アイコンから起動</li>
       </ol>
-      <p>このまま通常表示でプレイを続けることもできます。</p>
+      <p id="fs-guide-foot">このまま通常表示でプレイを続けることもできます。</p>
       <div class="shell-dialog-actions">
         <button id="fs-guide-close" class="shell-btn primary" type="button">閉じてプレイを続ける</button>
       </div>
@@ -859,14 +878,14 @@
   <div id="save-backup-backdrop" class="shell-backdrop" hidden>
     <section class="shell-dialog" role="dialog" aria-modal="true" aria-labelledby="save-backup-title">
       <h2 id="save-backup-title">セーブデータの引継ぎ・バックアップ</h2>
-      <p>進行状況・エンディング解放・音量や文字設定をまとめて書き出し／復元できます。iPhone の Safari とホーム画面アプリ間のデータ移行にも使えます。</p>
+      <p id="save-backup-desc">進行状況・エンディング解放・音量や文字設定をまとめて書き出し／復元できます。iPhone の Safari とホーム画面アプリ間のデータ移行にも使えます。</p>
       <textarea id="save-backup-text" aria-label="セーブデータのバックアップ内容" placeholder="書き出したバックアップ内容がここに表示されます。復元時はバックアップ文字列を貼り付けてください。"></textarea>
       <p id="save-backup-status" role="status" aria-live="polite"></p>
       <div class="shell-dialog-actions">
         <button id="save-export-btn" class="shell-btn" type="button">JSON保存</button>
         <button id="save-copy-btn" class="shell-btn" type="button">コピー</button>
         <label class="shell-btn shell-file-label">
-          ファイル読込
+          <span id="save-import-file-label">ファイル読込</span>
           <input id="save-import-file" type="file" accept=".json,application/json">
         </label>
         <button id="save-import-btn" class="shell-btn primary" type="button">貼り付けから復元</button>
@@ -877,7 +896,8 @@
 
   <div id="fs-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./whole-canvas.js?v=6"></script>
-  <script src="./pwa-manager.js?v=1"></script>
+  <script src="./i18n.js?v=1"></script>
+  <script src="./whole-canvas.js?v=7"></script>
+  <script src="./pwa-manager.js?v=2"></script>
 </body>
 </html>

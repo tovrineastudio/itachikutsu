@@ -54,10 +54,22 @@ body .app:has(.scene.prologue){--navigation-rail:0px;--scene-size:min(100vw,calc
 
 /* Place names share the menu's readable type size; the hit areas are unchanged. */
 body .app .topbar .actions .smallbtn,body .app .stage .scene-label,body .hotspot.map-entry .name,body .overlay.ending-open .ending-novel .eyebrow{font-size:13px!important}
-body .hotspot.map-entry[aria-label^="スナック"] .name{position:absolute;left:0;right:auto;top:-48%;bottom:auto;transform:none}
-body .hotspot.map-entry[aria-label="小さな公園"] .name{position:absolute;left:36%;right:auto;top:-35%;bottom:auto;transform:none}
+/* Language-independent map label anchors via data-hotspot-key (safe for JA and EN). */
+body .hotspot.map-entry[data-hotspot-key="go:shop"] .name,
+body .hotspot.map-entry[aria-label^="お辰の駄菓子屋"] .name{position:absolute;top:calc(100% + 5px);left:45%;right:auto;bottom:auto;transform:none}
+body .hotspot.map-entry[data-hotspot-key="go:snack"] .name,
+body .hotspot.map-entry[aria-label^="スナック"] .name{position:absolute;left:0;right:auto;top:-48%;bottom:auto;transform:none;border-color:#ee93bd}
+body .hotspot.map-entry[data-hotspot-key="go:park"] .name,
+body .hotspot.map-entry[aria-label="小さな公園"] .name{position:absolute;left:36%;right:auto;top:-35%;bottom:auto;transform:none;border-color:#d7c58c;background:#141921df;box-shadow:0 3px 12px #000a}
+body .hotspot.map-entry[data-hotspot-key="go:stall"] .name,
 body .hotspot.map-entry[aria-label="マサルの屋台"] .name{position:absolute;left:auto;right:calc(100% - 20px);top:-46%;bottom:auto;transform:none}
-body .hotspot.map-entry[aria-label="人体改造クリニック"] .name{position:absolute;left:-4%;right:auto;top:-48%;bottom:auto;transform:none}
+body .hotspot.map-entry[data-hotspot-key="go:clinic"] .name,
+body .hotspot.map-entry[aria-label="人体改造クリニック"] .name{position:absolute;left:-4%;right:auto;top:-48%;bottom:auto;transform:none;border-color:#a7dbe7}
+@media(max-width:720px){
+ body .hotspot.map-entry[data-hotspot-key="go:shop"] .name{left:0}
+ body .hotspot.map-entry[data-hotspot-key="go:stall"] .name{right:calc(100% + 4px)}
+ body .hotspot.map-entry[data-hotspot-key="go:park"] .name{left:-11%;top:25%;font-size:9px!important;letter-spacing:0}
+}
 /* Text surfaces grow with their text instead of trapping prose in inner scrollboxes. */
 body .app .bottom,body .app .bottom .log,body .app .bottom #line{height:auto!important;max-height:none!important;overflow:visible!important}
 body .overlay.ending-open:not(.title-screen){overflow-y:auto;align-items:safe flex-end}
@@ -73,3 +85,61 @@ body .overlay.ending-open #closeModal{display:none!important}
 /* Invitation choices belong to the park's existing bottom dialogue surface. */
 body .app .bottom #choices:has(.ramen-invite-choice){display:flex;justify-content:flex-end;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 12px}
 body .app .bottom .ramen-invite-choice{flex:0 0 auto;width:auto;min-width:0;max-width:100%;white-space:nowrap;min-height:40px;padding:8px 14px;font:500 14px/1.4 sans-serif}
+
+/* Title screen language switcher (brass-and-lacquer segmented control, zero collision with footnote) */
+.title-lang-switch{display:inline-flex;align-items:center;gap:0;margin:16px 0 0 4px;padding:3px;border:1px solid #b7a39070;border-radius:4px;background:#080e16d9;box-shadow:0 6px 18px #0009}
+.title-lang-switch .lang-opt{min-width:86px;min-height:32px;padding:5px 14px;border:1px solid transparent;border-radius:3px;background:transparent;color:#c9c1b5;font:600 12px/1.2 sans-serif;letter-spacing:.08em;transition:background .15s,color .15s,border-color .15s}
+.title-lang-switch .lang-opt:hover,.title-lang-switch .lang-opt:focus-visible{color:#fff5e6;background:#4b353085}
+.title-lang-switch .lang-opt.is-active{background:linear-gradient(135deg,#7c4538,#4d2a28);border-color:#dfb18f;color:#fff7ec;box-shadow:0 2px 8px #0008}
+@media(max-width:720px){
+ .title-lang-switch{margin-top:12px}
+ .title-lang-switch .lang-opt{min-width:74px;min-height:30px;padding:4px 10px;font-size:11px}
+}
+
+/* Reading panel compact width for language selector */
+body .reading-panel label{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap}
+body .reading-panel select{min-width:106px}
+
+/* English typography & anti-overflow discipline */
+html[lang="en"] body{font-family:"Georgia","Palatino Linotype","Book Antiqua","Times New Roman",serif}
+html[lang="en"] .overlay.title-screen .title-main{font-family:"Georgia","Palatino Linotype","Book Antiqua","Times New Roman",serif;font-size:clamp(54px,7.2vw,96px);letter-spacing:.05em;line-height:1.08}
+html[lang="en"] .title-reading{letter-spacing:.26em;font-size:clamp(11px,1.15vw,14px)}
+html[lang="en"] .title-sub{margin-top:14px;font-size:clamp(18px,2.1vw,25px);letter-spacing:.08em}
+html[lang="en"] .title-copy{margin-top:24px!important;max-width:540px;font-size:clamp(13px,1.25vw,15px);line-height:1.78!important;letter-spacing:.015em}
+html[lang="en"] .title-actions{margin-top:24px;gap:12px}
+html[lang="en"] .title-actions .actionbtn{min-width:168px;min-height:48px;padding:12px 22px;font-size:14px;letter-spacing:.08em}
+html[lang="en"] .title-footnote{letter-spacing:.08em;font-size:11px}
+
+html[lang="en"] body .app .topbar .brand{font-size:15px!important;letter-spacing:.03em;line-height:1.3}
+html[lang="en"] body .app .topbar .brand::before{margin-right:6px;font-size:8px}
+html[lang="en"] body .app .topbar .brand small{font-size:10px;letter-spacing:.02em;line-height:1.35}
+html[lang="en"] body .app .topbar .actions .smallbtn{font-size:12px!important;letter-spacing:.02em;padding:9px 5px;gap:6px;white-space:nowrap}
+html[lang="en"] body .app .topbar .nav-toggle{font-size:13px;letter-spacing:.04em}
+
+html[lang="en"] body .hotspot.map-entry .name{font-size:12px!important;letter-spacing:.02em;padding:4px 8px}
+html[lang="en"] body .hotspot.map-entry[data-hotspot-key="go:shop"] .name{left:22%}
+html[lang="en"] body .hotspot.map-entry[data-hotspot-key="go:park"] .name{left:20%}
+html[lang="en"] body .hotspot.map-entry[data-hotspot-key="go:clinic"] .name{left:-12%}
+html[lang="en"] body .hotspot .name{letter-spacing:.02em}
+html[lang="en"] body .app .stage .scene-label{font-size:13px!important;letter-spacing:.05em}
+
+html[lang="en"] .bottom .log{font-family:"Georgia","Palatino Linotype","Book Antiqua","Times New Roman",serif;font-size:clamp(15px,1.4vw,18px);line-height:1.68;letter-spacing:.01em}
+html[lang="en"] .bottom .speaker{letter-spacing:.08em;font-size:12px}
+html[lang="en"] .bottom .choice{font-size:14px;line-height:1.45;letter-spacing:.01em}
+html[lang="en"] .bottom .dialogue-next .actionbtn.primary{min-width:92px;padding:9px 14px;font-size:13px;letter-spacing:.06em}
+html[lang="en"] .bottom:has(.dialogue-next:not(.hidden)) .log{padding-right:126px}
+html[lang="en"] .bottom:has(.dialogue-next:not(.hidden) .skipbtn:not([hidden])) .log{padding-right:198px}
+html[lang="en"] .app:has(.scene.prologue) .bottom .log{font-size:clamp(15px,1.35vw,18px);line-height:1.72;letter-spacing:.01em}
+
+html[lang="en"] .overlay:not(.title-screen) .panel h2{font-size:clamp(22px,2.5vw,28px);letter-spacing:.06em}
+html[lang="en"] .overlay:not(.title-screen) .panel h3{font-size:17px;letter-spacing:.03em;line-height:1.5}
+html[lang="en"] .overlay:not(.title-screen) .panel p{line-height:1.78;letter-spacing:.01em}
+html[lang="en"] .overlay:not(.title-screen) .panel .smallbtn,
+html[lang="en"] .overlay:not(.title-screen) .panel .actionbtn{letter-spacing:.04em;font-size:13px}
+html[lang="en"] .overlay.ending-open .ending-novel-copy{font-family:"Georgia","Palatino Linotype","Book Antiqua","Times New Roman",serif;line-height:1.72;letter-spacing:.01em}
+html[lang="en"] .leg-piece span{font-size:11px;line-height:1.25}
+html[lang="en"] body .reading-panel,
+html[lang="en"] body .sound-panel{min-width:244px}
+html[lang="en"] .song-card h2{letter-spacing:.04em}
+html[lang="en"] .song-card .song-verse{line-height:1.78;font-size:clamp(14px,1.45vw,17px)}
+

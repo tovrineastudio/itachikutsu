@@ -20,6 +20,7 @@ const CORE_FILES = [
   'whole-canvas.js',
   'whole-canvas-touch.js',
   'pwa-manager.js',
+  'i18n.js',
   'game-v3.js',
   'game-audio.js',
   'opening-full.css',

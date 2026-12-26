@@ -18,6 +18,7 @@
     'itachikutsu-history-v1',
     'itachikutsu-endings-v1',
     'itachikutsu-audio-settings-v1',
+    'itachikutsu-lang-v1',
     'itachikutsu-prototype-v1',
     'itachikutsu-story-v3-review-v1',
     'itachikutsu-reading-review-v1',
@@ -79,6 +80,10 @@
 
   function mount(win) {
     const doc = win.document;
+    const I18N = win.ItachikutsuI18n;
+    const T = (s) => (I18N ? I18N.t(s) : s);
+    const TF = (k, v) => (I18N ? I18N.tf(k, v) : '');
+
     const installBtn = doc.getElementById('pwa-install-btn');
     const backupOpenBtn = doc.getElementById('save-backup-btn');
     const installBackdrop = doc.getElementById('pwa-install-backdrop');
@@ -109,6 +114,7 @@
     let updateDismissed = false;
     let reloadingForUpdate = false;
     let lastUpdateCheck = 0;
+    let lastInstallGuideMode = 'generic';
     let screenMode = doc.documentElement.getAttribute('data-screen-mode') || 'title';
 
     const showToast = (msg) => {
@@ -116,6 +122,60 @@
         win.__itachikutsuShowToast(msg);
       }
     };
+
+    function syncShellUI() {
+      const setText = (id, ja) => {
+        const el = doc.getElementById(id);
+        if (el) el.textContent = T(ja);
+      };
+      const viewport = doc.getElementById('canvas-viewport');
+      const frame = doc.getElementById('game-frame');
+      if (viewport) viewport.setAttribute('aria-label', T('鼬窟 ― 千夜のある一日 ―'));
+      if (frame) frame.setAttribute('title', T('鼬窟 ― 千夜のある一日 ―'));
+
+      setText('fullscreen-rec', '◆ 全画面でのプレイ推奨');
+      if (installBtn) {
+        installBtn.setAttribute('aria-label', T('アプリとしてインストール'));
+        const sp = installBtn.querySelector('span');
+        if (sp) sp.textContent = T('アプリとしてインストール');
+      }
+      if (backupOpenBtn) {
+        backupOpenBtn.setAttribute('aria-label', T('セーブデータの引継ぎ・バックアップ'));
+        const sp = backupOpenBtn.querySelector('span');
+        if (sp) sp.textContent = T('セーブデータ引継ぎ');
+      }
+      setText('rotate-dismiss', 'このまま続ける');
+      setText('canvas-reset', '全体');
+      setText('pwa-offline-badge', 'オフライン動作中（キャッシュ使用）');
+      setText('pwa-update-text', '◆ 新しいバージョンが利用可能です（セーブデータは維持されます）');
+      if (updateNowBtn && !updateNowBtn.disabled) updateNowBtn.textContent = T('今すぐ更新');
+      if (updateLaterBtn) updateLaterBtn.textContent = T('あとで');
+
+      setText('fs-guide-title', '大画面（全画面）でプレイする方法');
+      setText('fs-guide-intro', 'iPhone / iPad のブラウザーではボタンからの全画面切替に対応していないため、ホーム画面に追加して起動するとアドレスバーなしの大画面でプレイできます。');
+      setText('fs-guide-step1', '画面下の共有ボタン（□↑）をタップ');
+      setText('fs-guide-step2', '「ホーム画面に追加」を選択して追加');
+      setText('fs-guide-step3', 'ホーム画面の「鼬窟」アイコンから起動');
+      setText('fs-guide-foot', 'このまま通常表示でプレイを続けることもできます。');
+      setText('fs-guide-close', '閉じてプレイを続ける');
+
+      setText('pwa-open-backup-from-install', 'セーブデータ引継ぎ');
+      setText('pwa-install-close', '閉じる');
+      if (installBackdrop && !installBackdrop.hidden) {
+        renderInstallGuide(lastInstallGuideMode);
+      }
+
+      setText('save-backup-title', 'セーブデータの引継ぎ・バックアップ');
+      setText('save-backup-desc', '進行状況・エンディング解放・音量や文字設定をまとめて書き出し／復元できます。iPhone の Safari とホーム画面アプリ間のデータ移行にも使えます。');
+      if (backupText) {
+        backupText.setAttribute('placeholder', T('書き出したバックアップ内容がここに表示されます。復元時はバックアップ文字列を貼り付けてください。'));
+      }
+      setText('save-export-btn', 'JSON保存');
+      setText('save-copy-btn', 'コピー');
+      setText('save-import-file-label', 'ファイル読込');
+      setText('save-import-btn', '貼り付けから復元');
+      setText('save-backup-close', '閉じる');
+    }
 
     function syncInstallVisibility() {
       const standalone = isStandaloneMode(win);
@@ -144,28 +204,18 @@
       updateBanner.hidden = !shouldShow;
     }
 
+    function renderInstallGuide(mode) {
+      if (!installTitle || !installBody) return;
+      lastInstallGuideMode = mode;
+      installTitle.textContent = T(mode === 'ios' ? 'iPhone / iPad にアプリとして追加' : 'アプリとしてインストールする方法');
+      if (I18N && typeof I18N.installGuideHtml === 'function') {
+        installBody.innerHTML = I18N.installGuideHtml(mode);
+      }
+    }
+
     function openInstallGuide(mode) {
       if (!installBackdrop || !installTitle || !installBody) return;
-      if (mode === 'ios') {
-        installTitle.textContent = 'iPhone / iPad にアプリとして追加';
-        installBody.innerHTML =
-          '<p>iPhone / iPad では Safari の「ホーム画面に追加」からアプリとしてインストールできます。</p>' +
-          '<ol>' +
-          '<li>Safari 画面下（または右上）の共有ボタン（□↑）をタップ</li>' +
-          '<li>「ホーム画面に追加」を選択して「追加」をタップ</li>' +
-          '<li>ホーム画面の「鼬窟」アイコンから起動すると、アドレスバーなしの全画面で遊べます</li>' +
-          '</ol>' +
-          '<p class="pwa-note">※ iPhone / iPad では Safari とホーム画面アプリでセーブデータの保存場所が分かれます。すでにプレイ済みの場合は、下の「セーブデータ引継ぎ」からデータを移せます。</p>';
-      } else {
-        installTitle.textContent = 'アプリとしてインストールする方法';
-        installBody.innerHTML =
-          '<p>お使いのブラウザーではボタンからの直接インストールが利用できないか、すでにインストール済みです。</p>' +
-          '<ol>' +
-          '<li>PC（Chrome / Edge）: アドレスバー右端のインストールアイコン、またはメニューの「アプリとしてインストール」を選択</li>' +
-          '<li>Android（Chrome）: 右上メニュー（⋮）→「アプリをインストール」または「ホーム画面に追加」を選択</li>' +
-          '<li>非対応ブラウザー（Firefox 等）: 通常のブラウザーのまま快適にプレイできます</li>' +
-          '</ol>';
-      }
+      renderInstallGuide(mode);
       installBackdrop.hidden = false;
       installClose?.focus();
     }
@@ -187,11 +237,11 @@
         if (backupStatus) {
           backupStatus.textContent =
             payload.keyCount > 0
-              ? `現在 ${payload.keyCount} 件の記録・設定が見つかりました。`
-              : '保存されたセーブデータはまだありません。読み込み欄にバックアップを貼り付けて復元できます。';
+              ? (TF('backupCount', { count: payload.keyCount }) || `現在 ${payload.keyCount} 件の記録・設定が見つかりました。`)
+              : T('保存されたセーブデータはまだありません。読み込み欄にバックアップを貼り付けて復元できます。');
         }
       } catch {
-        if (backupStatus) backupStatus.textContent = '保存領域の読み込みに失敗しました。';
+        if (backupStatus) backupStatus.textContent = T('保存領域の読み込みに失敗しました。');
       }
       backupBackdrop.hidden = false;
       backupClose?.focus();
@@ -213,7 +263,7 @@
           const choice = await deferredPrompt.userChoice;
           if (choice && choice.outcome === 'accepted') {
             deferredPrompt = null;
-            showToast('アプリのインストールを開始しました。ホーム画面から起動できます。');
+            showToast(T('アプリのインストールを開始しました。ホーム画面から起動できます。'));
             syncInstallVisibility();
           }
         } catch {
@@ -229,7 +279,7 @@
       reloadingForUpdate = true;
       if (updateNowBtn) {
         updateNowBtn.disabled = true;
-        updateNowBtn.textContent = '更新中...';
+        updateNowBtn.textContent = T('更新中...');
       }
       try {
         waitingWorker.postMessage({ type: 'SKIP_WAITING' });
@@ -322,9 +372,9 @@
         if (data.type === 'MEDIA_CACHE_PROGRESS' && cacheStatusEl) {
           if (data.done) {
             if (data.quotaLimited) {
-              cacheStatusEl.textContent = 'オフライン準備：端末容量制限のため一部のみ保存';
+              cacheStatusEl.textContent = T('オフライン準備：端末容量制限のため一部のみ保存');
             } else {
-              cacheStatusEl.textContent = 'オフラインプレイ準備完了';
+              cacheStatusEl.textContent = T('オフラインプレイ準備完了');
             }
             cacheStatusEl.hidden = false;
             win.setTimeout(() => {
@@ -332,7 +382,7 @@
             }, 4500);
           } else if (data.total > 0 && screenMode === 'title') {
             const pct = Math.min(99, Math.round((data.cached / data.total) * 100));
-            cacheStatusEl.textContent = `オフライン用データ取得中… ${pct}%`;
+            cacheStatusEl.textContent = TF('cacheProgress', { pct }) || `オフライン用データ取得中… ${pct}%`;
             cacheStatusEl.hidden = false;
           }
         }
@@ -367,7 +417,7 @@
         try {
           const payload = exportSavePayload(win.localStorage);
           if (payload.keyCount === 0) {
-            if (backupStatus) backupStatus.textContent = '書き出せるセーブデータがありません。';
+            if (backupStatus) backupStatus.textContent = T('書き出せるセーブデータがありません。');
             return;
           }
           const json = JSON.stringify(payload, null, 2);
@@ -381,9 +431,9 @@
           a.click();
           a.remove();
           win.setTimeout(() => URL.revokeObjectURL(url), 1000);
-          if (backupStatus) backupStatus.textContent = 'セーブデータをファイルに書き出しました。';
+          if (backupStatus) backupStatus.textContent = T('セーブデータをファイルに書き出しました。');
         } catch {
-          if (backupStatus) backupStatus.textContent = '書き出しに失敗しました。';
+          if (backupStatus) backupStatus.textContent = T('書き出しに失敗しました。');
         }
       });
     }
@@ -393,21 +443,21 @@
         try {
           const payload = exportSavePayload(win.localStorage);
           if (payload.keyCount === 0) {
-            if (backupStatus) backupStatus.textContent = 'コピーできるセーブデータがありません。';
+            if (backupStatus) backupStatus.textContent = T('コピーできるセーブデータがありません。');
             return;
           }
           const str = JSON.stringify(payload);
           if (backupText) backupText.value = str;
           if (win.navigator.clipboard && win.navigator.clipboard.writeText) {
             await win.navigator.clipboard.writeText(str);
-            if (backupStatus) backupStatus.textContent = 'バックアップ文字列をコピーしました。';
+            if (backupStatus) backupStatus.textContent = T('バックアップ文字列をコピーしました。');
           } else if (backupText) {
             backupText.select();
             doc.execCommand('copy');
-            if (backupStatus) backupStatus.textContent = 'バックアップ文字列をコピーしました。';
+            if (backupStatus) backupStatus.textContent = T('バックアップ文字列をコピーしました。');
           }
         } catch {
-          if (backupStatus) backupStatus.textContent = 'コピーできませんでした。テキスト欄から手動でコピーしてください。';
+          if (backupStatus) backupStatus.textContent = T('コピーできませんでした。テキスト欄から手動でコピーしてください。');
         }
       });
     }
@@ -417,10 +467,10 @@
         try {
           const raw = backupText ? backupText.value : '';
           const restored = importSavePayload(win.localStorage, raw);
-          if (backupStatus) backupStatus.textContent = `${restored} 件のデータを復元しました。再読み込みします...`;
+          if (backupStatus) backupStatus.textContent = TF('backupRestored', { count: restored }) || `${restored} 件のデータを復元しました。再読み込みします...`;
           win.setTimeout(() => win.location.reload(), 650);
         } catch {
-          if (backupStatus) backupStatus.textContent = '形式が正しくないため読み込めませんでした。正しいバックアップ内容を確認してください。';
+          if (backupStatus) backupStatus.textContent = T('形式が正しくないため読み込めませんでした。正しいバックアップ内容を確認してください。');
         }
       });
     }
@@ -434,10 +484,10 @@
           if (backupText) backupText.value = String(reader.result || '');
           try {
             const restored = importSavePayload(win.localStorage, backupText.value);
-            if (backupStatus) backupStatus.textContent = `${restored} 件のデータを復元しました。再読み込みします...`;
+            if (backupStatus) backupStatus.textContent = TF('backupRestored', { count: restored }) || `${restored} 件のデータを復元しました。再読み込みします...`;
             win.setTimeout(() => win.location.reload(), 650);
           } catch {
-            if (backupStatus) backupStatus.textContent = '選択したファイルを読み込めませんでした。';
+            if (backupStatus) backupStatus.textContent = T('選択したファイルを読み込めませんでした。');
           }
         };
         reader.readAsText(file);
@@ -468,7 +518,7 @@
     win.addEventListener('appinstalled', () => {
       deferredPrompt = null;
       syncInstallVisibility();
-      showToast('「鼬窟」をアプリとしてインストールしました。');
+      showToast(T('「鼬窟」をアプリとしてインストールしました。'));
     });
 
     win.addEventListener('online', () => {
@@ -507,6 +557,11 @@
       });
     }
 
+    if (I18N) {
+      I18N.onChange(syncShellUI);
+    }
+
+    syncShellUI();
     syncInstallVisibility();
     syncOfflineIndicator();
     syncUpdateBanner();

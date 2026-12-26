@@ -125,6 +125,8 @@
 
   function mount(win) {
     const doc = win.document;
+    const I18N = win.ItachikutsuI18n;
+    const T = (s) => (I18N ? I18N.t(s) : s);
     const frame = doc.getElementById('game-frame');
     const viewport = doc.getElementById('canvas-viewport');
     const surface = doc.getElementById('canvas-surface');
@@ -209,7 +211,7 @@
       doc.documentElement.setAttribute('data-fullscreen', isFs ? 'true' : 'false');
       if (fsBtn && fsLabel) {
         fsBtn.setAttribute('aria-pressed', isFs ? 'true' : 'false');
-        fsBtn.setAttribute('aria-label', isFs ? '全画面表示を解除' : '全画面表示に切り替え（全画面でのプレイ推奨）');
+        fsBtn.setAttribute('aria-label', T(isFs ? '全画面表示を解除' : '全画面表示に切り替え（全画面でのプレイ推奨）'));
         fsLabel.textContent = isFs ? 'EXIT FULLSCREEN' : 'FULLSCREEN';
       }
       postToFrame({ type: 'itachikutsu-fullscreen-state', fullscreen: isFs });
@@ -224,7 +226,7 @@
           else if (doc.mozCancelFullScreen) doc.mozCancelFullScreen();
           else if (doc.msExitFullscreen) doc.msExitFullscreen();
         } catch {
-          showToast('全画面表示の解除に失敗しました。ESCキーでも解除できます。');
+          showToast(T('全画面表示の解除に失敗しました。ESCキーでも解除できます。'));
         }
         syncFullscreenUI();
         scheduleMultiplePaints();
@@ -233,11 +235,11 @@
 
       if (!isFullscreenSupported(doc)) {
         if (isStandaloneApp(win)) {
-          showToast('ホーム画面のWebアプリとして大画面表示中です。');
+          showToast(T('ホーム画面のWebアプリとして大画面表示中です。'));
         } else if (detectIOS(win)) {
           openGuide();
         } else {
-          showToast('お使いのブラウザーは全画面表示に対応していません。通常表示のままプレイできます。');
+          showToast(T('お使いのブラウザーは全画面表示に対応していません。通常表示のままプレイできます。'));
         }
         return;
       }
@@ -268,7 +270,7 @@
         if (detectIOS(win) && !isStandaloneApp(win)) {
           openGuide();
         } else {
-          showToast('この環境では全画面表示を開始できませんでした。通常表示のままプレイできます。');
+          showToast(T('この環境では全画面表示を開始できませんでした。通常表示のままプレイできます。'));
         }
       }
       syncFullscreenUI();
@@ -368,11 +370,11 @@
 
         if (rotateTitle && rotateDesc) {
           if (smartphonePWA) {
-            rotateTitle.textContent = '端末を横向きにしてください';
-            rotateDesc.textContent = '横画面・全画面で快適にプレイできます。';
+            rotateTitle.textContent = T('端末を横向きにしてください');
+            rotateDesc.textContent = T('横画面・全画面で快適にプレイできます。');
           } else {
-            rotateTitle.textContent = '横画面でのプレイをおすすめします';
-            rotateDesc.textContent = '端末を横向きにすると、画面いっぱいに見やすく快適にプレイできます。';
+            rotateTitle.textContent = T('横画面でのプレイをおすすめします');
+            rotateDesc.textContent = T('端末を横向きにすると、画面いっぱいに見やすく快適にプレイできます。');
           }
         }
 
@@ -565,7 +567,7 @@
     };
     const onFullscreenError = () => {
       syncFullscreenUI();
-      showToast('全画面表示に切り替えられませんでした。通常表示のままプレイできます。');
+      showToast(T('全画面表示に切り替えられませんでした。通常表示のままプレイできます。'));
     };
 
     doc.addEventListener('fullscreenchange', onFullscreenChange);
@@ -585,6 +587,7 @@
       notifyPinch();
       notifySmartphonePWA();
       syncFullscreenUI();
+      if (I18N) postToFrame({ type: 'itachikutsu-lang-change', lang: I18N.getLang() });
       schedule();
     });
 
@@ -647,6 +650,13 @@
     doc.addEventListener('visibilitychange', () => {
       if (!doc.hidden) scheduleMultiplePaints();
     });
+
+    if (I18N) {
+      I18N.onChange(() => {
+        syncFullscreenUI();
+        paint();
+      });
+    }
 
     syncFullscreenUI();
     paint();

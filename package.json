@@ -7,7 +7,7 @@
     "start": "node server.js",
     "pwa:update": "node scripts/update-pwa-version.mjs",
     "build": "node scripts/update-pwa-version.mjs",
-    "lint": "node --check server.js whole-canvas.js whole-canvas-touch.js pwa-manager.js sw.js game-v3.js game-audio.js scripts/update-pwa-version.mjs"
+    "lint": "node --check server.js whole-canvas.js whole-canvas-touch.js pwa-manager.js sw.js i18n.js game-v3.js game-audio.js scripts/update-pwa-version.mjs"
   },
   "dependencies": {
     "express": "^4.21.2"

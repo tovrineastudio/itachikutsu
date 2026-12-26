@@ -10,6 +10,11 @@
   const OLD_KEY = 'itachikutsu-prototype-v1';
   const $ = id => document.getElementById(id);
   const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const I18N = typeof window !== 'undefined' && window.ItachikutsuI18n ? window.ItachikutsuI18n : null;
+  const getLang = () => (I18N ? I18N.getLang() : 'ja');
+  const isEn = () => getLang() === 'en';
+  const T = value => (I18N ? I18N.t(value) : String(value ?? ''));
+  const TF = (key, vars) => (I18N ? I18N.tf(key, vars) : '');
   const page = (who, text) => ({who, text});
   const narration = text => page('地の文', text);
   const p = (who, ...lines) => lines.map(text => page(who, text));
@@ -27,11 +32,11 @@
   let history=loadJSON(LOG_KEY,[]);
   if(!Array.isArray(history))history=[];
   history=history.slice(-100);
-  let currentReadKey='',fullyVisible=true,typingTimer=null,autoTimer=null;
+  let currentReadKey='',fullyVisible=true,typingTimer=null,autoTimer=null,lastShown={text:'',who:'',readKey:'',intro:false,observeKey:''};
   const savePrefs=()=>{try{localStorage.setItem(PREF_KEY,JSON.stringify({...prefs,auto:false,readPages:prefs.readPages.slice(-3000)}))}catch{}};
   const saveHistory=()=>{try{localStorage.setItem(LOG_KEY,JSON.stringify(history.slice(-100)))}catch{}};
   function cancelTimers(){if(typingTimer!==null)clearInterval(typingTimer);if(autoTimer!==null)clearTimeout(autoTimer);typingTimer=autoTimer=null}
-  function setAuto(on){prefs.auto=!!on;$('autoBtn')?.setAttribute?.('aria-pressed',String(prefs.auto));if($('autoBtn'))$('autoBtn').textContent=`AUTO：${prefs.auto?'ON':'OFF'}`;if(!on&&autoTimer!==null){clearTimeout(autoTimer);autoTimer=null}else if(on)queueAuto()}
+  function setAuto(on){prefs.auto=!!on;$('autoBtn')?.setAttribute?.('aria-pressed',String(prefs.auto));if($('autoBtn'))$('autoBtn').textContent=TF('autoLabel',{on:prefs.auto});if(!on&&autoTimer!==null){clearTimeout(autoTimer);autoTimer=null}else if(on)queueAuto()}
   function remember(who,text){
     if(!text)return;
     const last=history[history.length-1];
@@ -54,7 +59,8 @@
     if(!prefs.auto||!fullyVisible||modal||$('nextWrap').classList.contains('hidden'))return;
     if(typeof setTimeout!=='function')return;
     const length=($('line').textContent||'').length;
-    autoTimer=setTimeout(()=>{autoTimer=null;if(!modal&&prefs.auto)advance(true)},Math.min(9000,1200+length*65));
+    const wait=isEn()?Math.min(11000,1400+length*32):Math.min(9000,1200+length*65);
+    autoTimer=setTimeout(()=>{autoTimer=null;if(!modal&&prefs.auto)advance(true)},wait);
   }
   function revealNow(){
     if(fullyVisible)return false;
@@ -63,16 +69,20 @@
     readCurrent();
     return true;
   }
-  function renderText(text,who,readKey=''){
+  function renderText(text,who,readKey='',skipRemember=false){
     cancelTimers();currentReadKey=readKey;fullyVisible=true;
-    const full=String(text);
-    $('speaker').textContent=who;
-    remember(who,full);
+    const rawText=String(text ?? '');
+    const rawWho=String(who ?? '');
+    const full=T(rawText);
+    const displayWho=rawWho?T(rawWho):'';
+    $('speaker').textContent=displayWho;
+    if(!skipRemember)remember(rawWho,rawText);
     if(!full||prefs.speed==='instant'||typeof window==='undefined'||typeof setInterval!=='function'){
       $('line').textContent=full;readCurrent();return;
     }
     fullyVisible=false;transient={fullText:full};
-    const units=Array.from(full),delay={slow:62,normal:28,fast:8}[prefs.speed]||28;
+    const speeds=isEn()?{slow:26,normal:13,fast:4}:{slow:62,normal:28,fast:8};
+    const units=Array.from(full),delay=speeds[prefs.speed]||speeds.normal;
     let position=0;$('line').textContent='';
     typingTimer=setInterval(()=>{
       position=Math.min(units.length,position+1);
@@ -82,8 +92,8 @@
   }
   function historyModal(){
     setAuto(false);
-    const body=history.slice().reverse().map(entry=>`<div class="history-entry"><span class="history-who">${esc(entry.who)}</span>${esc(entry.text)}</div>`).join('');
-    openPanel(`<h2>会話の履歴</h2><div class="history-list">${body||'<p>まだ記録はありません。</p>'}</div>`,'history');
+    const body=history.slice().reverse().map(entry=>`<div class="history-entry"><span class="history-who">${esc(T(entry.who))}</span>${esc(T(entry.text))}</div>`).join('');
+    openPanel(`<h2>${esc(T('会話の履歴'))}</h2><div class="history-list">${body||`<p>${esc(T('まだ記録はありません。'))}</p>`}</div>`,'history');
   }
   const inspectId = key => `${state.scene}:${key}`;
   // Story-gated targets (including candy, the finger and radio) remain unmarked
@@ -100,7 +110,7 @@
   const has = id => state.items.includes(id);
   const add = id => {if(!has(id))state.items.push(id);saveSilent()};
   const remove = id => {state.items=state.items.filter(x=>x!==id);saveSilent()};
-  function setNext(label){const button=$('nextBtn');button.textContent=label.includes('閉じる')?'閉じる ×':label.includes('駄菓子屋')?'駄菓子屋へ ›':'次へ ›';button.dataset.glyph=label.includes('閉じる')?'×':'›'}
+  function setNext(label){const button=$('nextBtn');const key=label.includes('閉じる')?'閉じる ×':label.includes('駄菓子屋')?'駄菓子屋へ ›':'次へ ›';button.textContent=T(key);button.dataset.glyph=label.includes('閉じる')?'×':'›'}
   const scenes = {
     prologue:['鼬窟','この街では、壊れたものが人の姿をして歩いている。'],
     map:['鼬窟',''],
@@ -140,25 +150,27 @@
     parkbin:'錆びた金網の底に、雨を吸った紙くずが貼りついている。誰かにとって不要だったものが、誰にも拾われずに残っていた。ここでは、捨てられたものがすべて使い直されるわけではないらしい。'
   };
   function saveSilent(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}}
-  function show(text='',who='',readKey=''){
+  function show(text='',who='',readKey='',skipRemember=false){
+    lastShown={text:String(text??''),who:String(who??''),readKey,intro:false,observeKey:''};
     $('line').classList.remove('intro-full-text');
     $('app').classList.toggle('dialogue-active',Boolean(text));
-    renderText(text,who,readKey);
+    renderText(text,who,readKey,skipRemember);
     $('choices').innerHTML='';
     $('nextWrap').classList.toggle('hidden',!text);
     setNext(state.dialogue?'次へ ▶':'閉じる ×');
     $('skipBtn').hidden=!state.dialogue;
     queueAuto();
   }
-  function showIntro(){
+  function showIntro(skipRemember=false){
     setAuto(false);cancelTimers();
-    const text=introPages.join('\n');
-    show(text,'','intro:full');revealNow();
+    const text=introPages.map(T).join('\n');
+    show(text,'','intro:full',skipRemember);revealNow();
+    lastShown={text:'',who:'',readKey:'intro:full',intro:true,observeKey:''};
     currentReadKey='intro:full';fullyVisible=true;
     $('line').classList.add('intro-full-text');
     $('skipBtn').hidden=true;
     $('chapterText').textContent='PROLOGUE';
-    $('questShort').textContent='鼬窟';
+    $('questShort').textContent=T('鼬窟');
     setNext('駄菓子屋へ ▶');
     $('nextWrap').classList.remove('hidden');
     $('line').scrollTop=0;
@@ -172,15 +184,18 @@
     state.introIndex=introPages.length-1;
     saveSilent();render();short('奥では、お辰が義指を磨いている。');
   }
-  function short(text,who='',observeKey=''){
+  function short(text,who='',observeKey='',skipRemember=false){
     if(state.dialogue)return;
-    show(text,who);
+    show(text,who,'',skipRemember);
+    lastShown.observeKey=observeKey;
     // Keep the original inspection prose visible; the optional action merely
     // offers a clear way into the already-existing close observation panel.
     if(observeKey){
       const b=document.createElement('button');
       b.type='button';b.className='choice observe-followup';
-      b.textContent=observeKey==='register'?'レジを操作する ›':observeKey==='prostheticleg'?'義足を組み立てる ›':'詳しく観察する ›';b.setAttribute('aria-label',observeKey==='register'?'レジを操作する':observeKey==='prostheticleg'?'義足を組み立てる':'詳しく観察する');
+      const rawLabel=observeKey==='register'?'レジを操作する ›':observeKey==='prostheticleg'?'義足を組み立てる ›':'詳しく観察する ›';
+      const rawAria=observeKey==='register'?'レジを操作する':observeKey==='prostheticleg'?'義足を組み立てる':'詳しく観察する';
+      b.textContent=T(rawLabel);b.setAttribute('aria-label',T(rawAria));
       b.onclick=()=>{if(modal||state.dialogue)return;setAuto(false);if(observeKey==='register')registerModal();else if(observeKey==='prostheticleg')legPuzzleModal();else observeObject(observeKey)};
       $('choices').appendChild(b);
     }
@@ -257,10 +272,10 @@
     const [title]=scenes[state.scene];$('scene').className='scene '+state.scene+(state.scene==='clinic'&&flag('clinic_leg_puzzle_complete')?' clinic-leg-complete':'');
     const visible={otatsuSprite:false,shopCounterForeground:false,parcelSprite:state.scene==='shop'&&state.stage<=10&&!has('parcel'),masaruSprite:state.scene==='stall',kamoshitaSprite:state.scene==='warehouse',mikoSprite:state.scene==='snack'&&state.stage>=10,yabuSprite:state.scene==='clinic'&&state.stage>=10,akariSprite:state.scene==='park'&&state.stage>=30};
     for(const [id,on] of Object.entries(visible))$(id).classList.toggle('hidden',!on);
-    $('sceneTitle').textContent=title;$('sceneChapter').textContent='鼬窟';
-    $('sceneStatus').textContent=state.stage===0?'日暮れ':state.stage<30?'配達中':state.stage<40?'夜の帰り道':state.stage<50?'帰路':'仕事終わり';
+    $('sceneTitle').textContent=T(title);$('sceneChapter').textContent=T('鼬窟');
+    $('sceneStatus').textContent=T(state.stage===0?'日暮れ':state.stage<30?'配達中':state.stage<40?'夜の帰り道':state.stage<50?'帰路':'仕事終わり');
     $('chapterText').textContent='';
-    $('questShort').textContent=state.stage===0?'':state.stage<20?'':state.stage<30?'荷物を届ける':state.stage<40?'':state.stage<50?'受領伝票を返す':'';
+    $('questShort').textContent=T(state.stage===0?'':state.stage<20?'':state.stage<30?'荷物を届ける':state.stage<40?'':state.stage<50?'受領伝票を返す':'');
     $('itemCount').textContent=state.items.length;
     updateUseMode();
     const prompt=$('interactionPrompt');if(prompt)prompt.hidden=true;
@@ -271,12 +286,14 @@
     for(const [name,x,y,w,h,key] of H[state.scene]){
       if(!canSee(key))continue;
       const b=document.createElement('button');
+      const displayName=T(name);
       b.className='hotspot '+(state.scene==='map'?'map-entry':state.scene+'-target')+(key.startsWith('go:')?' destination':'');
       b.style.cssText=`left:${x}%;top:${y}%;width:${w}%;height:${h}%;`;
-      b.innerHTML=`<span class="symbol"></span><span class="name">${esc(name)}</span><span class="hint"></span>`;
+      b.innerHTML=`<span class="symbol"></span><span class="name">${esc(displayName)}</span><span class="hint"></span>`;
       b.dataset.soundKey=key;
+      b.dataset.hotspotKey=key;
       if(state.inspected?.[inspectId(key)])b.classList.add('inspected');
-      b.setAttribute('aria-label',name);
+      b.setAttribute('aria-label',displayName);
       if(state.scene==='map'&&state.stage>=30&&key==='go:park')b.classList.add('story-pulse');
       b.onclick=()=>act(key);$('hotspots').appendChild(b);
     }
@@ -358,7 +375,7 @@
   }
   function offerBatteryExchange(){
     if(!has('battery')||!flag('met_akari')||flag('battery_given'))return;
-    openPanel('<h2>あかりの携帯ラジオ</h2><p>歌声が細く途切れる。持っている乾電池を試せそうだ。</p><div class="panel-actions"><button class="actionbtn primary" id="exchangeBattery">電池を交換する</button><button class="actionbtn" id="leaveBattery">そのままにする</button></div>');
+    openPanel(`<h2>${esc(T('あかりの携帯ラジオ'))}</h2><p>${esc(T('歌声が細く途切れる。持っている乾電池を試せそうだ。'))}</p><div class="panel-actions"><button class="actionbtn primary" id="exchangeBattery">${esc(T('電池を交換する'))}</button><button class="actionbtn" id="leaveBattery">${esc(T('そのままにする'))}</button></div>`);
     $('exchangeBattery').onclick=()=>{if(state.dialogue||flag('battery_given')||!has('battery'))return;closePanel();state.selected=null;saveSilent();accent('akariradio','radio');if(typeof window!=='undefined')window.ItachikutsuAudio?.playObjectSound('akariradio');itemEvent('batteryGive')};
     $('leaveBattery').onclick=()=>{state.selected=null;closePanel();saveSilent()};
   }
@@ -383,7 +400,7 @@
     const id=state.selected;if(id&&!has(id))state.selected=null;
     const badge=$('useMode');if(!badge)return;
     badge.hidden=!state.selected;
-    if(state.selected&&badge.querySelector){badge.querySelector('.use-mode-name').textContent=`${ITEM_LABEL[state.selected]||'品物'}を使用中`;badge.querySelector('.use-mode-help').textContent='対象を選んで使用';}
+    if(state.selected&&badge.querySelector){badge.querySelector('.use-mode-name').textContent=TF('useModeName',{item:T(ITEM_LABEL[state.selected]||'品物')});badge.querySelector('.use-mode-help').textContent=T('対象を選んで使用');}
   }
   // The register is a reversible, story-neutral toy; no flags, items or quest state change.
   function registerModal(){
@@ -392,8 +409,10 @@
     const positions=[['7',33.4,19.6],['8',51.1,19.6],['9',68.4,19.6],['4',32.3,38.4],['5',51.3,38.4],['6',69.2,38.4],['1',31.5,57.6],['2',51.3,57.6],['3',71.1,57.6],['0',43.1,78.6],['00',65.8,78.6]];
     function paint(){
       const image=drawer===2?'assets/otatsu_register_drawer_contents.webp':drawer===1?'assets/otatsu_register_drawer_open.webp':'assets/otatsu_register_keypad_closeup.png';
-      const buttons=drawer?'':positions.map(([n,x,y])=>`<button type="button" class="register-key" data-register-digit="${n}" style="left:${x}%;top:${y}%" aria-label="${n}を入力"></button>`).join('');
-      openPanel(`<div class="object-inspector register-inspector"><p class="journal-kicker">OBJECT / OBSERVATION</p><h2>古い卓上レジ</h2><div class="register-image-wrap"><img src="${image}" alt="${drawer===2?'小銭、紙片と飴玉のある引き出し':drawer?'開いた古いレジ':'レジの数字操作盤'}">${buttons}${drawer?'':`<output class="register-readout" aria-live="polite">${esc(digits||'0')}</output>`}</div><p class="object-detail">${drawer===2?'小銭と折り畳まれた紙片。端には古い飴玉が一つ残っている。':drawer?'引き出しが、重い金属音を立てて開いた。':'使い込まれたキーには手垢が染みている。'}</p><div class="object-controls">${drawer===1?'<button class="actionbtn" id="registerInside">中身を見る</button>':''}${drawer?'<button class="actionbtn" id="registerClose">引き出しを閉じる</button>':'<button class="actionbtn" id="registerOpen">引き出しを開く</button>'}<button class="actionbtn" id="registerExit">戻る</button></div></div>`,'inspection');
+      const buttons=drawer?'':positions.map(([n,x,y])=>`<button type="button" class="register-key" data-register-digit="${n}" style="left:${x}%;top:${y}%" aria-label="${esc(TF('registerKeyAria',{digit:n}))}"></button>`).join('');
+      const imgAlt=T(drawer===2?'小銭、紙片と飴玉のある引き出し':drawer?'開いた古いレジ':'レジの数字操作盤');
+      const detail=T(drawer===2?'小銭と折り畳まれた紙片。端には古い飴玉が一つ残っている。':drawer?'引き出しが、重い金属音を立てて開いた。':'使い込まれたキーには手垢が染みている。');
+      openPanel(`<div class="object-inspector register-inspector"><p class="journal-kicker">OBJECT / OBSERVATION</p><h2>${esc(T('古い卓上レジ'))}</h2><div class="register-image-wrap"><img src="${image}" alt="${esc(imgAlt)}">${buttons}${drawer?'':`<output class="register-readout" aria-live="polite">${esc(digits||'0')}</output>`}</div><p class="object-detail">${esc(detail)}</p><div class="object-controls">${drawer===1?`<button class="actionbtn" id="registerInside">${esc(T('中身を見る'))}</button>`:''}${drawer?`<button class="actionbtn" id="registerClose">${esc(T('引き出しを閉じる'))}</button>`:`<button class="actionbtn" id="registerOpen">${esc(T('引き出しを開く'))}</button>`}<button class="actionbtn" id="registerExit">${esc(T('戻る'))}</button></div></div>`,'inspection');
       const sound=()=>{if(typeof window!=='undefined')window.ItachikutsuAudio?.playObjectSound('register')};
       document.querySelectorAll('[data-register-digit]').forEach(button=>button.onclick=()=>{digits=(digits+button.dataset.registerDigit).slice(-7);const readout=document.querySelector('.register-readout');if(readout)readout.textContent=digits;button.classList.add('pressed');if(typeof setTimeout==='function')setTimeout(()=>button.classList.remove('pressed'),130);sound()});
       if($('registerOpen'))$('registerOpen').onclick=()=>{drawer=1;sound();paint()};
@@ -405,12 +424,12 @@
   }
   function showCandyAcquired(alreadyOwned=false){
     if(typeof window!=='undefined')window.ItachikutsuAudio?.playObjectSound('candy');
-    openPanel(`<div class="candy-acquired"><p class="journal-kicker">${alreadyOwned?'IN YOUR POCKET':'ITEM FOUND'}</p><img src="./assets/otatsu_candy_wrapped_teal.webp" alt="包み紙にくるまれた琥珀色の飴玉"><h2>${alreadyOwned?'手元の飴玉':'飴玉を手に入れた'}</h2><p>${alreadyOwned?'さっき手に入れた飴玉が、包み紙の中で光っている。':'持ち物に追加された。'}</p><div class="panel-actions"><button class="actionbtn" id="candyAcquiredClose">戻る</button></div></div>`,'inventory');
+    openPanel(`<div class="candy-acquired"><p class="journal-kicker">${alreadyOwned?'IN YOUR POCKET':'ITEM FOUND'}</p><img src="./assets/otatsu_candy_wrapped_teal.webp" alt="${esc(T('包み紙にくるまれた琥珀色の飴玉'))}"><h2>${esc(T(alreadyOwned?'手元の飴玉':'飴玉を手に入れた'))}</h2><p>${esc(T(alreadyOwned?'さっき手に入れた飴玉が、包み紙の中で光っている。':'持ち物に追加された。'))}</p><div class="panel-actions"><button class="actionbtn" id="candyAcquiredClose">${esc(T('戻る'))}</button></div></div>`,'inventory');
     $('candyAcquiredClose').onclick=closePanel;
   }
   function showBatteryAcquired(){
     if(typeof window!=='undefined')window.ItachikutsuAudio?.playObjectSound('battery');
-    openPanel('<div class="candy-acquired"><p class="journal-kicker">ITEM FOUND</p><img src="assets/masaru_radio_d_cell_battery.webp" alt="古い乾電池"><h2>乾電池を手に入れた</h2><p>持ち物に追加された。</p><div class="panel-actions"><button class="actionbtn" id="batteryAcquiredClose">戻る</button></div></div>','inventory');
+    openPanel(`<div class="candy-acquired"><p class="journal-kicker">ITEM FOUND</p><img src="assets/masaru_radio_d_cell_battery.webp" alt="${esc(T('古い乾電池'))}"><h2>${esc(T('乾電池を手に入れた'))}</h2><p>${esc(T('持ち物に追加された。'))}</p><div class="panel-actions"><button class="actionbtn" id="batteryAcquiredClose">${esc(T('戻る'))}</button></div></div>`,'inventory');
     $('batteryAcquiredClose').onclick=closePanel;
   }
   // Self-contained optional puzzle; only the completed flag is persisted.
@@ -422,33 +441,33 @@
       {id:'shin',name:'すねの駆動部',image:'assets/clinic_leg_shin.webp',x:53,y:60},
       {id:'foot',name:'足首・足部',image:'assets/clinic_leg_foot.webp',x:46,y:85}
     ];
-    const fixed=new Set();let selected='',hint=false,message='部品を選び、輪郭の対応する位置に置いてください。';
+    const fixed=new Set();let selected='',hint=false,message=T('部品を選び、輪郭の対応する位置に置いてください。');
     const sound=()=>{if(typeof window!=='undefined')window.ItachikutsuAudio?.playObjectSound('prostheticleg')};
     function place(id){
       if(fixed.has(id))return;
       fixed.add(id);selected='';hint=false;sound();
       if(fixed.size===pieces.length){
-        mark('clinic_leg_puzzle_complete');render();message='部品がかみ合い、義足はひとつの形になった。膝の関節が、かすかに音を立てる。';
-      }else message=pieces.find(p=>p.id===id).name+'が、かちりと収まった。';
+        mark('clinic_leg_puzzle_complete');render();message=T('部品がかみ合い、義足はひとつの形になった。膝の関節が、かすかに音を立てる。');
+      }else message=TF('legPlaced',{name:T(pieces.find(p=>p.id===id).name)});
       paint();
     }
     function paint(){
       const complete=flag('clinic_leg_puzzle_complete');
       if(complete){
-        openPanel('<div class="leg-puzzle complete"><p class="journal-kicker">ASSEMBLY / COMPLETE</p><h2>義足の組み立て</h2><div class="leg-finished"><img src="assets/clinic_leg_finished.webp" alt="組み上がった義足"></div><p class="object-detail">部品がかみ合い、義足はひとつの形になった。膝の関節が、かすかに音を立てる。</p><div class="object-controls"><button class="actionbtn" id="legExit">クリニックへ戻る</button></div></div>','inspection');
+        openPanel(`<div class="leg-puzzle complete"><p class="journal-kicker">ASSEMBLY / COMPLETE</p><h2>${esc(T('義足の組み立て'))}</h2><div class="leg-finished"><img src="assets/clinic_leg_finished.webp" alt="${esc(T('組み上がった義足'))}"></div><p class="object-detail">${esc(T('部品がかみ合い、義足はひとつの形になった。膝の関節が、かすかに音を立てる。'))}</p><div class="object-controls"><button class="actionbtn" id="legExit">${esc(T('クリニックへ戻る'))}</button></div></div>`,'inspection');
         $('legExit').onclick=$('closeModal').onclick=closePanel;return;
       }
-      const slots=pieces.map(p=>`<button type="button" class="leg-slot${fixed.has(p.id)?' is-fixed':''}${hint&&!fixed.has(p.id)?' show-hint':''}${selected===p.id?' selected-slot':''}" data-leg-slot="${p.id}" style="left:${p.x}%;top:${p.y}%" aria-label="${p.name}の配置位置">${fixed.has(p.id)?`<img src="${p.image}" alt="">`:''}<span>${fixed.has(p.id)?'✓':hint&&!fixed.has(p.id)?p.name:''}</span></button>`).join('');
-      const tray=pieces.map(p=>`<button type="button" class="leg-piece${fixed.has(p.id)?' is-fixed':''}${selected===p.id?' is-selected':''}" data-leg-piece="${p.id}" ${fixed.has(p.id)?'disabled':''}><img src="${p.image}" draggable="false" alt=""><span>${p.name}</span></button>`).join('');
-      openPanel(`<div class="leg-puzzle"><p class="journal-kicker">OBJECT / ASSEMBLY</p><h2>義足の組み立て <small>${fixed.size} / 4</small></h2><div class="leg-puzzle-layout"><div class="leg-board" id="legBoard"><img class="leg-board-art" src="assets/clinic_leg_board.png" alt="義足の輪郭が描かれた組み立て台">${slots}</div><div class="leg-tray"><p>部品</p><div class="leg-piece-list">${tray}</div></div></div><p class="object-detail" aria-live="polite" id="legMessage">${message}</p><div class="object-controls"><button class="actionbtn" id="legHint">ヒント</button><button class="actionbtn" id="legExit">戻る</button></div></div>`,'inspection');
+      const slots=pieces.map(p=>`<button type="button" class="leg-slot${fixed.has(p.id)?' is-fixed':''}${hint&&!fixed.has(p.id)?' show-hint':''}${selected===p.id?' selected-slot':''}" data-leg-slot="${p.id}" style="left:${p.x}%;top:${p.y}%" aria-label="${esc(TF('legSlotAria',{name:T(p.name)}))}">${fixed.has(p.id)?`<img src="${p.image}" alt="">`:''}<span>${fixed.has(p.id)?'✓':hint&&!fixed.has(p.id)?esc(T(p.name)):''}</span></button>`).join('');
+      const tray=pieces.map(p=>`<button type="button" class="leg-piece${fixed.has(p.id)?' is-fixed':''}${selected===p.id?' is-selected':''}" data-leg-piece="${p.id}" ${fixed.has(p.id)?'disabled':''}><img src="${p.image}" draggable="false" alt=""><span>${esc(T(p.name))}</span></button>`).join('');
+      openPanel(`<div class="leg-puzzle"><p class="journal-kicker">OBJECT / ASSEMBLY</p><h2>${esc(T('義足の組み立て'))} <small>${fixed.size} / 4</small></h2><div class="leg-puzzle-layout"><div class="leg-board" id="legBoard"><img class="leg-board-art" src="assets/clinic_leg_board.png" alt="${esc(T('義足の輪郭が描かれた組み立て台'))}">${slots}</div><div class="leg-tray"><p>${esc(T('部品'))}</p><div class="leg-piece-list">${tray}</div></div></div><p class="object-detail" aria-live="polite" id="legMessage">${esc(message)}</p><div class="object-controls"><button class="actionbtn" id="legHint">${esc(T('ヒント'))}</button><button class="actionbtn" id="legExit">${esc(T('戻る'))}</button></div></div>`,'inspection');
       $('legExit').onclick=$('closeModal').onclick=closePanel;
       $('legHint').onclick=()=>{hint=!hint;paint()};
       document.querySelectorAll('[data-leg-slot]').forEach(button=>{
-        button.onclick=()=>{const id=button.dataset.legSlot;if(fixed.has(id))return;if(selected===id)place(id);else{message='部品の形が合わないようだ。';selected='';paint()}};
+        button.onclick=()=>{const id=button.dataset.legSlot;if(fixed.has(id))return;if(selected===id)place(id);else{message=T('部品の形が合わないようだ。');selected='';paint()}};
       });
       document.querySelectorAll('[data-leg-piece]').forEach(button=>{
         const id=button.dataset.legPiece;let drag=null;
-        button.onclick=()=>{if(fixed.has(id))return;selected=id;message=pieces.find(p=>p.id===id).name+'を選択中。台の輪郭をタップしてください。';paint()};
+        button.onclick=()=>{if(fixed.has(id))return;selected=id;message=TF('legSelected',{name:T(pieces.find(p=>p.id===id).name)});paint()};
         button.onpointerdown=e=>{if(fixed.has(id)||e.button!==undefined&&e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};button.setPointerCapture?.(e.pointerId)};
         button.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>8)drag.moved=true;if(drag.moved)button.style.transform=`translate(${dx}px,${dy}px) scale(1.04)`;};
         button.onpointerup=e=>{
@@ -456,7 +475,7 @@
           const moved=drag.moved;drag=null;button.style.transform='';button.releasePointerCapture?.(e.pointerId);
           if(!moved)return;
           const target=[...document.querySelectorAll('[data-leg-slot]')].find(slot=>{if(slot.dataset.legSlot!==id)return false;const r=slot.getBoundingClientRect();return e.clientX>=r.left-15&&e.clientX<=r.right+15&&e.clientY>=r.top-15&&e.clientY<=r.bottom+15});
-          if(target)place(id);else{selected='';message='位置が違うようだ。もう一度試そう。';paint()}
+          if(target)place(id);else{selected='';message=T('位置が違うようだ。もう一度試そう。');paint()}
         };
         button.onpointercancel=()=>{drag=null;button.style.transform=''};
       });
@@ -477,7 +496,7 @@
   };
   const interactionCount=key=>Number(state.interactions?.[`${state.scene}:${key}`]||0);
   const recordInteraction=key=>{state.interactions||={};const id=`${state.scene}:${key}`;state.interactions[id]=(state.interactions[id]||0)+1;saveSilent()};
-  function discoveryNote(message){const hint=$('discoveryNote');if(!hint)return;hint.textContent=message;hint.hidden=false;hint.classList.remove('discovery-appear');void hint.offsetWidth;hint.classList.add('discovery-appear');if(typeof clearTimeout==='function')clearTimeout(discoveryNote.timer);if(typeof setTimeout==='function')discoveryNote.timer=setTimeout(()=>hint.hidden=true,2400)}
+  function discoveryNote(message){const hint=$('discoveryNote');if(!hint)return;hint.textContent=T(message);hint.hidden=false;hint.classList.remove('discovery-appear');void hint.offsetWidth;hint.classList.add('discovery-appear');if(typeof clearTimeout==='function')clearTimeout(discoveryNote.timer);if(typeof setTimeout==='function')discoveryNote.timer=setTimeout(()=>hint.hidden=true,2400)}
   function observeObject(key,option={}){
     const data=OBJECTS[key];if(!data||((state.dialogue||state.selected)&&!option.allowDuringDialogue))return;
     let zoom=data.scale,back=false,lit=false,tune=50,flexed=false,panX=0,panY=0,entered='',lastKey='',karaokePlaying=false,karaokeMessage='';
@@ -492,13 +511,13 @@
     ];
     // All positions are image-relative percentages, so zooming keeps hitboxes aligned.
     function art(){
-      if(paper)return `<div class="paper-image-wrap"><img class="object-art-paper${back?' paper-face-back':''}" src="${back?data.backImage:data.image}" alt="伝票の${back?'裏':'表'}面">${key==='receipt'&&!back?'<span class="receipt-stamp">受領済</span>':''}</div>`;
-      if(candy)return `<img class="object-art-single candy-art" src="${back?data.backImage:data.image}" alt="${back?'開いた包み紙と飴玉':'包まれた飴玉'}">`;
-      if(key==='syntheticHand')return `<img class="object-art-single synthetic-hand-art" src="${back?data.backImage:data.image}" alt="${back?'人工皮膚の手のひら側':'人工皮膚の手の爪側'}">`;
-      if(key==='finger')return `<div class="object-art-frame finger-frame"><img class="art-base" src="${data.image}" alt="義指の本体"><button type="button" id="fingerTouch" class="finger-touch" aria-label="義指の関節を動かす"><img class="art-finger-tip${flexed?' is-flexed':''}" src="${data.partImage}" alt="義指の可動関節"></button></div>`;
-      if(key==='radio')return `<div class="object-art-frame radio-frame"><img class="art-base" src="${data.image}" alt="ラジオ本体"><button type="button" id="radioTouch" class="radio-touch" aria-label="ラジオのつまみを回す"><img class="art-radio-knob" style="--knob-angle:${(tune-50)*2.2}deg" src="${data.partImage}" alt="回転するつまみ"></button></div>`;
-      if(key==='karaoke')return `<div class="object-art-frame karaoke-frame"><img class="art-base" src="${data.image}" alt="カラオケ操作盤">${karaokeButtons.map((b,i)=>`<button class="karaoke-touch${lastKey===b.label?' is-pressed':''}" data-press="${i}" style="left:${b.x}%;top:${b.y}%" aria-label="${b.label}ボタン" type="button"></button>`).join('')}</div>`;
-      return `<img class="object-art-single" src="${data.image}" alt="${esc(data.name)}">`;
+      if(paper)return `<div class="paper-image-wrap"><img class="object-art-paper${back?' paper-face-back':''}" src="${back?data.backImage:data.image}" alt="${esc(TF('paperAlt',{back}))}">${key==='receipt'&&!back?`<span class="receipt-stamp">${esc(T('受領済'))}</span>`:''}</div>`;
+      if(candy)return `<img class="object-art-single candy-art" src="${back?data.backImage:data.image}" alt="${esc(T(back?'開いた包み紙と飴玉':'包み紙にくるまれた琥珀色の飴玉'))}">`;
+      if(key==='syntheticHand')return `<img class="object-art-single synthetic-hand-art" src="${back?data.backImage:data.image}" alt="${esc(T('人工皮膚の手'))}">`;
+      if(key==='finger')return `<div class="object-art-frame finger-frame"><img class="art-base" src="${data.image}" alt="${esc(T('義指'))}"><button type="button" id="fingerTouch" class="finger-touch" aria-label="${esc(T('関節を動かす'))}"><img class="art-finger-tip${flexed?' is-flexed':''}" src="${data.partImage}" alt=""></button></div>`;
+      if(key==='radio')return `<div class="object-art-frame radio-frame"><img class="art-base" src="${data.image}" alt="${esc(T('古いラジオ'))}"><button type="button" id="radioTouch" class="radio-touch" aria-label="${esc(T('つまみを回す'))}"><img class="art-radio-knob" style="--knob-angle:${(tune-50)*2.2}deg" src="${data.partImage}" alt=""></button></div>`;
+      if(key==='karaoke')return `<div class="object-art-frame karaoke-frame"><img class="art-base" src="${data.image}" alt="${esc(T('カラオケ機'))}">${karaokeButtons.map((b,i)=>`<button class="karaoke-touch${lastKey===b.label?' is-pressed':''}" data-press="${i}" style="left:${b.x}%;top:${b.y}%" aria-label="${esc(TF('karaokeBtnAria',{label:b.label}))}" type="button"></button>`).join('')}</div>`;
+      return `<img class="object-art-single" src="${data.image}" alt="${esc(T(data.name))}">`;
     }
     const play=which=>{if(typeof window!=='undefined')window.ItachikutsuAudio?.playObjectSound(which)};
     const KARAOKE_TITLES={'001':'夜霧の街角','002':'ネオンの向こう側','003':'帰らぬ灯'};
@@ -528,9 +547,14 @@
     const flex=()=>{flexed=!flexed;play('finger');paint()};
     const tuneTo=value=>{tune=Math.max(0,Math.min(100,Math.round(value/5)*5));play('radio');const knob=document.querySelector('.art-radio-knob');knob?.style?.setProperty?.('--knob-angle',`${(tune-50)*2.2}deg`);const slider=$('objectTune');if(slider)slider.value=tune};
     function paint(){
-      openPanel(`<div class="object-inspector" data-object="${key}"><p class="journal-kicker">OBJECT / OBSERVATION</p><h2>${esc(data.name)}</h2><div class="object-view" data-kind="${data.kind}" style="--object-scale:${zoom};--object-x:${panX}px;--object-y:${panY}px"><div class="object-visual${flexed?' is-flexed':''}${lit?' is-lit':''}${back?' is-back':''}">${art()}</div></div><p class="object-detail">${esc(key==='syntheticHand'&&back?'手首の内側には、機械的な接続端子が覗いている。どれほど人間に似せても、そこだけは機械のままだった。':option.message||data.detail)}</p>${key==='karaoke'?`<div class="karaoke-playback" aria-live="polite"><span id="karaokeTrack">${entered?`${entered} ${KARAOKE_TITLES[entered]||''}`:'番号を入力してください'}</span><span id="karaokeStatus">${karaokeMessage}</span><span class="karaoke-meter${karaokePlaying?' is-playing':''}" id="karaokeMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div><p class="karaoke-readout">${entered?`入力番号：${entered}`:'001〜003を入力'}</p>`:''}${paper||key==='syntheticHand'?'<div class="panel-actions"><button class="actionbtn" id="objectFlip">'+(back?'表を見る':'裏返す')+'</button></div>':''}${key==='finger'?'<div class="panel-actions"><button class="actionbtn" id="objectFlex">関節を動かす</button></div>':''}${key==='radio'?`<label class="object-range">つまみを回す <input id="objectTune" type="range" min="0" max="100" step="5" value="${tune}"></label>`:''}${key==='karaoke'?'<div class="panel-actions"><button class="actionbtn" id="objectPress">選曲ボタン</button></div>':''}<div class="object-controls"><button class="actionbtn" id="objectSmaller">−</button><button class="actionbtn" id="objectReset">原寸</button><button class="actionbtn" id="objectLarger">＋</button><button class="actionbtn" id="objectExit">戻る</button></div></div>`,'inspection');
-      if(candy){const actions=document.createElement('div');actions.className='panel-actions';actions.innerHTML=`<button class="actionbtn" id="candyUnwrap">${back?'包みを戻す':'包みを開いて見る'}</button>`;document.querySelector('.object-controls').before(actions)}
-      if(key==='radio'){const actions=document.createElement('div');actions.className='panel-actions';actions.innerHTML='<button class="actionbtn" id="radioListen">ラジオの音を聴く</button>';document.querySelector('.object-controls').appendChild(actions);$('radioListen').onclick=()=>{closePanel();act('radio')}}
+      const detailText=key==='syntheticHand'&&back
+        ? T('手首の内側には、機械的な接続端子が覗いている。どれほど人間に似せても、そこだけは機械のままだった。')
+        : paper&&isEn()
+          ? TF('paperDetail',{back,detail:T(option.message||data.detail)})
+          : T(option.message||data.detail);
+      openPanel(`<div class="object-inspector" data-object="${key}"><p class="journal-kicker">OBJECT / OBSERVATION</p><h2>${esc(T(data.name))}</h2><div class="object-view" data-kind="${data.kind}" style="--object-scale:${zoom};--object-x:${panX}px;--object-y:${panY}px"><div class="object-visual${flexed?' is-flexed':''}${lit?' is-lit':''}${back?' is-back':''}">${art()}</div></div><p class="object-detail">${esc(detailText)}</p>${key==='karaoke'?`<div class="karaoke-playback" aria-live="polite"><span id="karaokeTrack">${entered?`${entered} ${esc(T(KARAOKE_TITLES[entered]||''))}`:esc(T('番号を入力してください'))}</span><span id="karaokeStatus">${esc(T(karaokeMessage))}</span><span class="karaoke-meter${karaokePlaying?' is-playing':''}" id="karaokeMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div><p class="karaoke-readout">${entered?esc(TF('karaokeReadout',{code:entered})):esc(T('001〜003を入力'))}</p>`:''}${paper||key==='syntheticHand'?`<div class="panel-actions"><button class="actionbtn" id="objectFlip">${esc(T(back?'表を見る':'裏返す'))}</button></div>`:''}${key==='finger'?`<div class="panel-actions"><button class="actionbtn" id="objectFlex">${esc(T('関節を動かす'))}</button></div>`:''}${key==='radio'?`<label class="object-range">${esc(T('つまみを回す'))} <input id="objectTune" type="range" min="0" max="100" step="5" value="${tune}"></label>`:''}${key==='karaoke'?`<div class="panel-actions"><button class="actionbtn" id="objectPress">${esc(T('選曲ボタン'))}</button></div>`:''}<div class="object-controls"><button class="actionbtn" id="objectSmaller">−</button><button class="actionbtn" id="objectReset">${esc(T('原寸'))}</button><button class="actionbtn" id="objectLarger">＋</button><button class="actionbtn" id="objectExit">${esc(T('戻る'))}</button></div></div>`,'inspection');
+      if(candy){const actions=document.createElement('div');actions.className='panel-actions';actions.innerHTML=`<button class="actionbtn" id="candyUnwrap">${esc(T(back?'包みを戻す':'包みを開いて見る'))}</button>`;document.querySelector('.object-controls').before(actions)}
+      if(key==='radio'){const actions=document.createElement('div');actions.className='panel-actions';actions.innerHTML=`<button class="actionbtn" id="radioListen">${esc(T('ラジオの音を聴く'))}</button>`;document.querySelector('.object-controls').appendChild(actions);$('radioListen').onclick=()=>{closePanel();act('radio')}}
       $('objectExit').onclick=()=>{if(key==='karaoke'){karaokeAudio()?.stopKaraoke?.();karaokeAudio()?.onKaraokeState?.(null)}closePanel();if(option.backToItems)itemsModal()};
       $('objectSmaller').onclick=()=>{zoom=Math.max(data.min,Math.round((zoom-.2)*10)/10);paint()};
       $('objectLarger').onclick=()=>{zoom=Math.min(data.max,Math.round((zoom+.2)*10)/10);paint()};
@@ -544,7 +568,7 @@
         karaokeAudio()?.onKaraokeState?.(info=>{
           karaokePlaying=!!info.playing;
           if(!karaokePlaying&&karaokeMessage==='再生中')karaokeMessage='再生終了';
-          const status=$('karaokeStatus');if(status)status.textContent=karaokeMessage;
+          const status=$('karaokeStatus');if(status)status.textContent=T(karaokeMessage);
           $('karaokeMeter')?.classList?.toggle?.('is-playing',karaokePlaying);
         });
       }
@@ -560,11 +584,11 @@
   function medicalCaseModal(){
     if(state.scene!=='warehouse')return;
     if(!flag('medical_case_opened')){mark('medical_case_opened');discoveryNote('医療用保管箱を開いた')}
-    openPanel(`<div class="medical-case-inspector"><p class="journal-kicker">WAREHOUSE / MEDICAL CASE</p><h2>医療用保管箱</h2><div class="medical-case-art"><img id="medicalCaseImage" src="assets/kamashita_medical_case_closed.webp" alt="閉じた医療用保管箱"><button type="button" id="medicalCaseHand" class="medical-hand-touch" aria-label="人工皮膚の手を観察" hidden></button></div><p id="medicalCaseCaption">金属の留め具が小さく鳴った。</p><div class="panel-actions"><button class="actionbtn" id="medicalCaseExit">戻る</button></div></div>`,'inspection');
+    openPanel(`<div class="medical-case-inspector"><p class="journal-kicker">WAREHOUSE / MEDICAL CASE</p><h2>${esc(T('医療用保管箱'))}</h2><div class="medical-case-art"><img id="medicalCaseImage" src="assets/kamashita_medical_case_closed.webp" alt="${esc(T('閉じた医療用保管箱'))}"><button type="button" id="medicalCaseHand" class="medical-hand-touch" aria-label="${esc(T('人工皮膚の手を観察'))}" hidden></button></div><p id="medicalCaseCaption">${esc(T('金属の留め具が小さく鳴った。'))}</p><div class="panel-actions"><button class="actionbtn" id="medicalCaseExit">${esc(T('戻る'))}</button></div></div>`,'inspection');
     if(typeof window!=='undefined')window.ItachikutsuAudio?.playObjectSound('finger');
     let timer=null,active=true;
     const stop=()=>{active=false;if(timer!==null&&typeof clearTimeout==='function')clearTimeout(timer)};
-    const reveal=()=>{if(!active||$('overlay')?.classList?.contains('hidden'))return;const img=$('medicalCaseImage');if(!img)return;img.src='assets/kamashita_medical_case_open_young_hand_v2.webp';img.alt='人工皮膚の手が収められた開いた保管箱';$('medicalCaseHand').hidden=false;$('medicalCaseCaption').textContent='柔らかな布の上に、人間のものと見まがう手が収められている。';};
+    const reveal=()=>{if(!active||$('overlay')?.classList?.contains('hidden'))return;const img=$('medicalCaseImage');if(!img)return;img.src='assets/kamashita_medical_case_open_young_hand_v2.webp';img.alt=T('人工皮膚の手が収められた開いた保管箱');$('medicalCaseHand').hidden=false;$('medicalCaseCaption').textContent=T('柔らかな布の上に、人間のものと見まがう手が収められている。');};
     if(typeof setTimeout==='function')timer=setTimeout(reveal,650);else reveal();
     $('medicalCaseHand').onclick=()=>{stop();if(!flag('synthetic_hand_examined')){mark('synthetic_hand_examined');discoveryNote('人工皮膚の手を観察した')}closePanel();observeObject('syntheticHand')};
     $('medicalCaseExit').onclick=$('closeModal').onclick=()=>{stop();closePanel()};
@@ -654,7 +678,7 @@
   const ITEM_LABEL={parcel:'ベビーカステラの紙袋',slip:'手書き伝票',receipt:'受領済み伝票',candy:'琥珀色の飴玉',battery:'古い乾電池'};
   const ITEM_IMAGE={parcel:'assets/otatsu-parcel-bag.webp',slip:'assets/kamashita_delivery_front.png',receipt:'assets/kamashita_delivery_front.png',candy:'assets/otatsu_candy_wrapped_teal.webp',battery:'assets/masaru_radio_d_cell_battery.webp'};
   const ITEM_DESC={parcel:'「ベビーカステラ」と印刷された紙袋。金属がかすかに鳴る。',slip:'表は菓子、裏には義体部品の内訳が書かれている。',receipt:'鴨下の受領印が押された薄い紙。',candy:'お辰が持たせた小さな飴玉。まだ包み紙にくるまっている。',battery:'マサルの屋台でもらった替えの乾電池。まだ使えそうだ。小型のラジオなどに入れられる。'};
-  function openPanel(inner,kind=''){setAuto(false);cancelTimers();modal='open';$('overlay').classList.remove('hidden','title-screen','ending-open','ending-a-open','ending-b-open');$('modalContent').dataset.panelKind=kind;$('modalContent').innerHTML=`<button class="smallbtn modalclose" id="closeModal" aria-label="閉じる">×</button>${inner}`;$('closeModal').onclick=closePanel}
+  function openPanel(inner,kind=''){setAuto(false);cancelTimers();modal='open';$('overlay').classList.remove('hidden','title-screen','ending-open','ending-a-open','ending-b-open');$('modalContent').dataset.panelKind=kind;$('modalContent').innerHTML=`<button class="smallbtn modalclose" id="closeModal" aria-label="${esc(T('閉じる'))}">×</button>${inner}`;$('closeModal').onclick=closePanel}
   function closePanel(){const offerRamen=lyricsVisible&&state.scene==='park'&&flag('battery_given')&&!state.dialogue;if(lyricsVisible){if(typeof window!=='undefined')window.ItachikutsuAudio?.stopSong();lyricsVisible=false;$('overlay').classList.remove('lyrics-open')}modal='';$('overlay').classList.add('hidden');$('overlay').classList.remove('title-screen','ending-open','ending-a-open','ending-b-open');if(offerRamen)endingChoiceB()}
   const SONG_LYRICS=[
     '割れたショーウィンドウにネオンが散って笑う。\nひび割れた未来でも、今は眩しすぎて。\n触れたら切れる光の粒、指先から零れてもいい。\n壊れるほどに、自由を信じたい。',
@@ -663,23 +687,23 @@
     '眠らない街で、誰かを探す。\n届かない光でも、触れたいと願う。\n──砕けてもいい、光の中で踊るだけ。'
   ];
   function lyricsModal(){
-    openPanel(`<div class="song-card"><p class="song-card-kicker">RE:NA / ON THE AIR</p><h2>ガラスの夜に踊れ</h2><p class="song-credit">作詞・作曲：Re:na</p>${SONG_LYRICS.map(verse=>`<p class="song-verse">${esc(verse)}</p>`).join('')}</div>`);
+    openPanel(`<div class="song-card"><p class="song-card-kicker">RE:NA / ON THE AIR</p><h2>${esc(T('ガラスの夜に踊れ'))}</h2><p class="song-credit">${esc(T('作詞・作曲：Re:na'))}</p>${SONG_LYRICS.map(verse=>`<p class="song-verse">${esc(T(verse))}</p>`).join('')}</div>`);
     lyricsVisible=true;
     $('closeModal').onclick=event=>{event?.stopPropagation?.();closePanel()};
     $('overlay').classList.add('lyrics-open');
     if(typeof window!=='undefined')window.ItachikutsuAudio?.playSong();
   }
   function itemsModal(){
-    let html='<div class="journal-head"><span class="journal-emblem">▣</span><div><p class="journal-kicker">CHIYA / INVENTORY</p><h2>持ち物</h2></div></div><div class="itemlist">';
-    for(const id of state.items)html+=`<button class="item" data-item="${id}"><span class="item-token"><img src="${ITEM_IMAGE[id]}" alt="" loading="lazy"></span>${esc(ITEM_LABEL[id])}<span>${esc(ITEM_DESC[id])}</span></button>`;
-    html+='</div>'+(state.items.length?'<p>品物を選ぶと、調べたり使ったりできる。</p>':'<p>ポケットには何も入っていない。</p>');openPanel(html,'inventory');
+    let html=`<div class="journal-head"><span class="journal-emblem">▣</span><div><p class="journal-kicker">CHIYA / INVENTORY</p><h2>${esc(T('持ち物'))}</h2></div></div><div class="itemlist">`;
+    for(const id of state.items)html+=`<button class="item" data-item="${id}"><span class="item-token"><img src="${ITEM_IMAGE[id]}" alt="" loading="lazy"></span>${esc(T(ITEM_LABEL[id]))}<span>${esc(T(ITEM_DESC[id]))}</span></button>`;
+    html+='</div>'+(state.items.length?`<p>${esc(T('品物を選ぶと、調べたり使ったりできる。'))}</p>`:`<p>${esc(T('ポケットには何も入っていない。'))}</p>`);openPanel(html,'inventory');
     document.querySelectorAll('[data-item]').forEach(b=>b.onclick=()=>itemDetail(b.dataset.item));
   }
   function itemDetail(id){
     if(typeof window!=='undefined')window.ItachikutsuAudio?.playObjectSound(id);
     if(id==='slip'||id==='receipt'){observeObject(id,{backToItems:true});return}
     const canUse=id==='candy'||id==='battery';
-    openPanel(`<h2>${esc(ITEM_LABEL[id])}</h2><p>${esc(ITEM_DESC[id])}</p><div class="panel-actions">${canUse?`<button class="actionbtn primary" id="useItem">${id==='candy'?'誰かに渡す':'使う'}</button>`:''}${id==='candy'?'<button class="actionbtn" id="eatItem">食べる</button>':''}<button class="actionbtn" id="backItems">持ち物へ戻る</button></div>`,'inventory');
+    openPanel(`<h2>${esc(T(ITEM_LABEL[id]))}</h2><p>${esc(T(ITEM_DESC[id]))}</p><div class="panel-actions">${canUse?`<button class="actionbtn primary" id="useItem">${esc(T(id==='candy'?'誰かに渡す':'使う'))}</button>`:''}${id==='candy'?`<button class="actionbtn" id="eatItem">${esc(T('食べる'))}</button>`:''}<button class="actionbtn" id="backItems">${esc(T('持ち物へ戻る'))}</button></div>`,'inventory');
     $('backItems').onclick=itemsModal;
     if(canUse)$('useItem').onclick=()=>{state.selected=id;closePanel();updateUseMode();short(id==='battery'?'公園のラジオに使えそうだ。':'誰かに渡せるかもしれない。');saveSilent()};
     if(id==='candy')$('eatItem').onclick=()=>{closePanel();itemEvent('candyEat')};
@@ -691,7 +715,7 @@
     if(flag('delivery_complete'))completed.push('鴨下への届け物');
     if(flag('returned_to_otatsu'))completed.push('お辰への配達報告');
     const memories=[['medical_case_opened','医療用保管箱を開いた'],['synthetic_hand_examined','人工皮膚の手を観察した'],['synthetic_hand_terminal_seen','手首の接続端子を確認した'],['look_finger','お辰は古い義指を直している'],['slip_back_read','紙袋の中身は菓子ではない'],['heard_rena_radio','屋台でRe:naの歌が流れた'],['ate_ramen','マサルにラーメンをごちそうになった'],['look_makeup','〈白露〉では笑顔も仕事になる'],['look_rena_poster','Re:naのポスターを見た'],['look_clinic_prices','身体を変えるには高い金がかかる'],['look_stamp','再刻印装置は識別番号を変える'],['look_city_map','外の都市と鼬窟を結ぶ道を見た'],['look_park_light','公園の青白い蛍光灯'],['met_akari','公園であかりと出会った'],['akari_battery_weak','あかりのラジオは電池が弱っているらしい'],['battery_spotted','マサルの屋台には替えの電池がある'],['battery_taken','マサルから替えの電池をもらった'],['battery_given','あかりのラジオを直した'],['candy_given','あかりに飴玉を渡した'],['ending_a_seen','ENDING A「解体」を見届けた'],['ending_b_seen','ENDING B「ありふれた日々」を見届けた']].filter(([key])=>flag(key));
-    openPanel(`<div class="journal-head"><span class="journal-emblem">▤</span><div><p class="journal-kicker">HANDWRITTEN RECORD</p><h2>依頼帳</h2></div></div><h3>現在の目的</h3><p>${esc(quest)}</p><h3>次の行動のヒント</h3><p>${esc(hint)}</p><div class="journal-status">配達：${flag('delivery_complete')?'完了':'未完了'}　／　報告：${state.finished?'完了':'未完了'}</div><h3>完了した依頼</h3>${completed.length?'<ul>'+completed.map(s=>`<li>${esc(s)}</li>`).join('')+'</ul>':'<p>まだ記録はありません。</p>'}<h3>見聞きしたこと</h3>${memories.length?'<ul>'+memories.map(([,s])=>`<li>${esc(s)}</li>`).join('')+'</ul>':'<p>まだ何も書かれていない。</p>'}`,'journal');
+    openPanel(`<div class="journal-head"><span class="journal-emblem">▤</span><div><p class="journal-kicker">HANDWRITTEN RECORD</p><h2>${esc(T('依頼帳'))}</h2></div></div><h3>${esc(T('現在の目的'))}</h3><p>${esc(T(quest))}</p><h3>${esc(T('次の行動のヒント'))}</h3><p>${esc(T(hint))}</p><div class="journal-status">${esc(TF('journalStatus',{delivery:flag('delivery_complete'),report:state.finished}))}</div><h3>${esc(T('完了した依頼'))}</h3>${completed.length?'<ul>'+completed.map(s=>`<li>${esc(T(s))}</li>`).join('')+'</ul>':`<p>${esc(T('まだ記録はありません。'))}</p>`}<h3>${esc(T('見聞きしたこと'))}</h3>${memories.length?'<ul>'+memories.map(([,s])=>`<li>${esc(T(s))}</li>`).join('')+'</ul>':`<p>${esc(T('まだ何も書かれていない。'))}</p>`}`,'journal');
   }
   const ENDINGS = {
     A:{title:'解体',flag:'ending_a_seen',pages:[
@@ -717,7 +741,7 @@
     ]}
   };
   function endingChoiceA(){
-    openPanel('<p class="eyebrow">届け物の報告を終えた</p><h2>奥の部屋で、解体が始まる。</h2><p>お辰は作業場の方へちらりと目を向けた。</p><div class="panel-actions"><button class="actionbtn primary" id="endA">奥の解体室へ行く</button><button class="actionbtn" id="endWalk">まだ街を歩く</button></div>');
+    openPanel(`<p class="eyebrow">${esc(T('届け物の報告を終えた'))}</p><h2>${esc(T('奥の部屋で、解体が始まる。'))}</h2><p>${esc(T('お辰は作業場の方へちらりと目を向けた。'))}</p><div class="panel-actions"><button class="actionbtn primary" id="endA">${esc(T('奥の解体室へ行く'))}</button><button class="actionbtn" id="endWalk">${esc(T('まだ街を歩く'))}</button></div>`);
     $('endA').onclick=()=>{closePanel();event('aApproach',[page('','“解体”の作業が始まる合図だった。お辰は視線を上げずに言う。'),...p('お辰','行ってみな。見習いなら、目で覚えな。'),page('','千夜は無言でうなずき、奥の部屋へ向かう。提灯の赤が背に映り、扉の隙間で揺れた。一歩、闇に吸い込まれる。')])};$('endWalk').onclick=()=>{closePanel();go('map')};
   }
   function endingChoiceB(){
@@ -725,34 +749,36 @@
     show('あかりは、もう音のしないラジオを大切そうに抱えている。');
     revealNow();
     $('nextWrap').classList.add('hidden');
-    $('choices').innerHTML='<button type="button" class="choice ramen-invite-choice" id="endB">ラーメンに誘う</button><button type="button" class="choice ramen-invite-choice" id="endWalk">もう少し街を歩く</button>';
+    $('choices').innerHTML=`<button type="button" class="choice ramen-invite-choice" id="endB">${esc(T('ラーメンに誘う'))}</button><button type="button" class="choice ramen-invite-choice" id="endWalk">${esc(T('もう少し街を歩く'))}</button>`;
     $('endB').onclick=()=>{if(modal||state.dialogue)return;show('');event('ramenInvite',[...p('千夜','……腹、減ったな。ラーメンでも食うか。おごってやるよ'),...p('あかり','えっ、いいの？　会ったばかりなのに、悪いよ'),...p('千夜','別に。嫌ならいいけど'),...p('あかり','嫌じゃない！　……じゃあ、お言葉に甘えちゃおうかな')])};
     $('endWalk').onclick=()=>{if(modal||state.dialogue)return;show('');go('map')};
   }
   function recollectionList(){
     syncEndings();recollectionActive=true;
     const entries=['A','B'].map(type=>unlockedEndings[type]
-      ? `<button class="recollection-entry" data-replay="${type}"><span>ENDING ${type}</span><strong>${esc(ENDINGS[type].title)}</strong><small>読み返す ›</small></button>`
-      : `<div class="recollection-entry is-locked" aria-label="未到達の結末"><span>ENDING ${type}</span><strong>？？？</strong><small>まだ記録されていない</small></div>`).join('');
-    openPanel(`<div class="recollection-gallery"><p class="journal-kicker">REMEMBRANCE</p><h2>回想</h2><p>一度見届けた結末を読み返せる。</p><div class="recollection-list">${entries}</div><button class="actionbtn" id="recallToTitle">タイトルへ戻る</button></div>`,'recollection');
+      ? `<button class="recollection-entry" data-replay="${type}"><span>ENDING ${type}</span><strong>${esc(T(ENDINGS[type].title))}</strong><small>${esc(T('読み返す ›'))}</small></button>`
+      : `<div class="recollection-entry is-locked" aria-label="${esc(T('未到達の結末'))}"><span>ENDING ${type}</span><strong>${esc(T('？？？'))}</strong><small>${esc(T('まだ記録されていない'))}</small></div>`).join('');
+    openPanel(`<div class="recollection-gallery"><p class="journal-kicker">REMEMBRANCE</p><h2>${esc(T('回想'))}</h2><p>${esc(T('一度見届けた結末を読み返せる。'))}</p><div class="recollection-list">${entries}</div><button class="actionbtn" id="recallToTitle">${esc(T('タイトルへ戻る'))}</button></div>`,'recollection');
     document.querySelectorAll('[data-replay]').forEach(b=>b.onclick=()=>endingSequence(b.dataset.replay,0,true));
     $('recallToTitle').onclick=()=>{recollectionActive=false;title()};$('closeModal').onclick=()=>{recollectionActive=false;title()};
   }
   function endingSequence(type,index=0,replay=false){
     const ending=ENDINGS[type];if(!ending)return;
     const last=index===ending.pages.length-1;
-    openPanel(`<div class="ending-novel ending-${type.toLowerCase()}">${!last?'<button class="quiet-skip ending-skip" id="endingSkip" aria-label="残りのエンディングをスキップ">SKIP »</button>':''}<p class="eyebrow">ENDING ${type} / ${esc(ending.title)}</p><div class="ending-still" role="img" aria-label="${esc(ending.title)}のスチル"><span>ENDING ${type}<small>スチル準備中</small></span></div><p class="ending-novel-copy">${esc(ending.pages[index])}</p><div class="panel-actions"><button class="actionbtn primary" id="endingNext">${last?'閉じる ×':'次へ ›'}</button><button class="actionbtn" id="endWalk">${replay?'回想一覧へ':'街へ戻る'}</button></div></div>`);
+    const endingTitle=T(ending.title);
+    openPanel(`<div class="ending-novel ending-${type.toLowerCase()}">${!last?`<button class="quiet-skip ending-skip" id="endingSkip" aria-label="${esc(T('残りのエンディングをスキップ'))}">SKIP »</button>`:''}<p class="eyebrow">ENDING ${type} / ${esc(endingTitle)}</p><div class="ending-still" role="img" aria-label="${esc(TF('endingStillAlt',{title:endingTitle}))}"><span>ENDING ${type}<small>${esc(T('スチル準備中'))}</small></span></div><p class="ending-novel-copy">${esc(T(ending.pages[index]))}</p><div class="panel-actions"><button class="actionbtn primary" id="endingNext">${esc(T(last?'閉じる ×':'次へ ›'))}</button><button class="actionbtn" id="endWalk">${esc(T(replay?'回想一覧へ':'街へ戻る'))}</button></div></div>`);
     $('overlay').classList.add('ending-open',`ending-${type.toLowerCase()}-open`);
     if(!last)$('endingSkip').onclick=()=>endingSequence(type,ending.pages.length-1,replay);
     $('endingNext').onclick=()=>{if(!last){endingSequence(type,index+1,replay);return}if(replay){recollectionList();return}mark(ending.flag);unlockedEndings[type]=true;persistEndings();closePanel();go('map')};
     $('endWalk').onclick=()=>{if(replay){recollectionList();return}closePanel();go('map')};
     if(replay)$('closeModal').onclick=recollectionList;
   }
-  function save(){saveSilent();openPanel('<div class="journal-head"><span class="journal-emblem">◇</span><div><p class="journal-kicker">RECORD SAVED</p><h2>記録を残した</h2></div></div><p>街を歩いた道と、交わした言葉をこのブラウザに保存した。</p><p>次はタイトルの「続きから」で再開できる。</p>','save')}
-  function load(){try{const saved=JSON.parse(localStorage.getItem(KEY));if(!saved||saved.version!==3||!scenes[saved.scene]||!Array.isArray(saved.items))throw Error('invalid');state={...initial(),...saved,flags:saved.flags||{},visited:saved.visited||{},inspected:saved.inspected||{}};syncEndings();if(has('parcel')&&!has('slip')&&!flag('delivery_complete')){add('slip');state.stage=20}if(state.dialogue){state.dialogue.lines=state.dialogue.lines.filter(line=>line.who!=='地の文');state.dialogue.index=Math.min(state.dialogue.index,Math.max(0,state.dialogue.lines.length-1))}saveSilent();closePanel();render();resumeScene()}catch{openPanel('<h2>保存データがありません</h2><p>読み込めるVer.3.0の記録がありません。</p>')}}
-  function confirmReset(){openPanel('<h2>はじめから</h2><p>Ver.3.0の現在の進行が失われます。やり直しますか？　以前の試作版の保存データは残ります。</p><div class="panel-actions"><button class="actionbtn primary" id="resetYes">はじめから</button><button class="actionbtn" id="resetNo">やめる</button></div>');$('resetYes').onclick=()=>{state=initial();saveSilent();closePanel();render();show('奥では、お辰が義指を磨いている。');};$('resetNo').onclick=closePanel}
+  function save(){saveSilent();openPanel(`<div class="journal-head"><span class="journal-emblem">◇</span><div><p class="journal-kicker">RECORD SAVED</p><h2>${esc(T('記録を残した'))}</h2></div></div><p>${esc(T('街を歩いた道と、交わした言葉をこのブラウザに保存した。'))}</p><p>${esc(T('次はタイトルの「続きから」で再開できる。'))}</p>`,'save')}
+  function load(){try{const saved=JSON.parse(localStorage.getItem(KEY));if(!saved||saved.version!==3||!scenes[saved.scene]||!Array.isArray(saved.items))throw Error('invalid');state={...initial(),...saved,flags:saved.flags||{},visited:saved.visited||{},inspected:saved.inspected||{}};syncEndings();if(has('parcel')&&!has('slip')&&!flag('delivery_complete')){add('slip');state.stage=20}if(state.dialogue){state.dialogue.lines=state.dialogue.lines.filter(line=>line.who!=='地の文');state.dialogue.index=Math.min(state.dialogue.index,Math.max(0,state.dialogue.lines.length-1))}saveSilent();closePanel();render();resumeScene()}catch{openPanel(`<h2>${esc(T('保存データがありません'))}</h2><p>${esc(T('読み込めるVer.3.0の記録がありません。'))}</p>`)}}
+  function confirmReset(){openPanel(`<h2>${esc(T('はじめから'))}</h2><p>${esc(T('Ver.3.0の現在の進行が失われます。やり直しますか？　以前の試作版の保存データは残ります。'))}</p><div class="panel-actions"><button class="actionbtn primary" id="resetYes">${esc(T('はじめから'))}</button><button class="actionbtn" id="resetNo">${esc(T('やめる'))}</button></div>`);$('resetYes').onclick=()=>{state=initial();saveSilent();closePanel();render();show('奥では、お辰が義指を磨いている。');};$('resetNo').onclick=closePanel}
   function title(){const saved=!!localStorage.getItem(KEY);const old=REVIEW&&!!localStorage.getItem('itachikutsu-story-v3');if(saved){const record=loadJSON(KEY,null);if(record?.flags)for(const type of ['A','B'])if(record.flags[`ending_${type.toLowerCase()}_seen`])unlockedEndings[type]=true;persistEndings()}
-    openPanel(`<div class="title-layout"><span class="title-rule"></span><h1 class="title-main">鼬窟</h1><div class="title-reading">いたちくつ</div><div class="title-sub">千夜の棲む街</div><p class="title-copy">壊れていたって、生きていける。</p><div class="title-actions"><button class="actionbtn primary" id="newStart">はじめる</button>${saved?'<button class="actionbtn" id="continue">続きから</button>':''}<button class="actionbtn" id="openRecollection">回想</button>${old?'<button class="actionbtn" id="copyOldSave">Ver.87の記録をコピーして試す</button>':''}</div><div class="title-footnote">© 2026 Tovrinea Studio${REVIEW?' / 検証版':''}</div></div>`);$('overlay').classList.add('title-screen');$('openRecollection').onclick=recollectionList;$('newStart').onclick=()=>{recollectionActive=false;state=initial();history=[];saveHistory();saveSilent();closePanel();render();showIntro()};if(saved)$('continue').onclick=load;if(old)$('copyOldSave').onclick=()=>{try{const source=JSON.parse(localStorage.getItem('itachikutsu-story-v3'));if(source?.version!==3||!scenes[source.scene]||!Array.isArray(source.items))throw Error('invalid');localStorage.setItem(KEY,JSON.stringify(source));load()}catch{openPanel('<h2>記録を読み込めませんでした</h2><p>元の記録は変更していません。</p>')}}}
+    const en=isEn();
+    openPanel(`<div class="title-layout"><span class="title-rule"></span><h1 class="title-main">${esc(T('鼬窟'))}</h1><div class="title-reading">${esc(T('いたちくつ'))}</div><div class="title-sub">${esc(T('千夜の棲む街'))}</div><p class="title-copy">${esc(T('壊れていたって、生きていける。'))}</p><div class="title-actions"><button class="actionbtn primary" id="newStart">${esc(T('はじめる'))}</button>${saved?`<button class="actionbtn" id="continue">${esc(T('続きから'))}</button>`:''}<button class="actionbtn" id="openRecollection">${esc(T('回想'))}</button>${old?`<button class="actionbtn" id="copyOldSave">${esc(T('Ver.87の記録をコピーして試す'))}</button>`:''}</div><div class="title-lang-switch" role="group" aria-label="Language / 言語"><span class="title-lang-label">LANGUAGE</span><button type="button" class="lang-opt${!en?' is-active':''}" data-set-lang="ja" aria-pressed="${!en}">日本語</button><button type="button" class="lang-opt${en?' is-active':''}" data-set-lang="en" aria-pressed="${en}">English</button></div><div class="title-footnote">© 2026 Tovrinea Studio${REVIEW?esc(T(' / 検証版')):''}</div></div>`);$('overlay').classList.add('title-screen');$('openRecollection').onclick=recollectionList;$('newStart').onclick=()=>{recollectionActive=false;state=initial();history=[];saveHistory();saveSilent();closePanel();render();showIntro()};if(saved)$('continue').onclick=load;if(old)$('copyOldSave').onclick=()=>{try{const source=JSON.parse(localStorage.getItem('itachikutsu-story-v3'));if(source?.version!==3||!scenes[source.scene]||!Array.isArray(source.items))throw Error('invalid');localStorage.setItem(KEY,JSON.stringify(source));load()}catch{openPanel(`<h2>${esc(T('記録を読み込めませんでした'))}</h2><p>${esc(T('元の記録は変更していません。'))}</p>`)}};document.querySelectorAll('[data-set-lang]').forEach(btn=>btn.onclick=()=>{I18N?.setLang(btn.dataset.setLang)})}
   $('nextBtn').onclick=advance;
   $('skipBtn').onclick=()=>{if(modal)return;setAuto(false);cancelTimers();if(state.scene==='prologue'&&!state.introDone)finishIntro();else if(state.dialogue)finishEvent(true)};
   $('assistBtn').onclick=()=>{if(modal)return;assistOn=!assistOn;render()};
@@ -762,11 +788,13 @@
   $('textSpeed').onchange=()=>{prefs.speed=$('textSpeed').value;savePrefs();if(!fullyVisible)revealNow()};
   // Move all reading controls into one compact top-bar menu. The separate
   // read-skip button is redundant with the story SKIP action.
-  const readingToggle=document.createElement('button');readingToggle.id='readingSettingsBtn';readingToggle.type='button';readingToggle.className='smallbtn reading-menu-button';readingToggle.textContent='表示・操作';readingToggle.setAttribute('aria-expanded','false');readingToggle.setAttribute('aria-controls','readingPanel');
-  const readingPanel=document.createElement('section');readingPanel.id='readingPanel';readingPanel.className='reading-panel';readingPanel.hidden=true;readingPanel.setAttribute('aria-label','表示と操作の設定');readingPanel.innerHTML='<strong>表示・操作</strong>';
-  $('historyBtn').textContent='会話履歴を見る';readingPanel.appendChild($('historyBtn'));
-  $('autoBtn').textContent=`AUTO：${prefs.auto?'ON':'OFF'}`;readingPanel.appendChild($('autoBtn'));
-  const speedLabel=document.createElement('label');speedLabel.textContent='文字速度';speedLabel.setAttribute('for','textSpeed');speedLabel.appendChild($('textSpeed'));readingPanel.appendChild(speedLabel);
+  const readingToggle=document.createElement('button');readingToggle.id='readingSettingsBtn';readingToggle.type='button';readingToggle.className='smallbtn reading-menu-button';readingToggle.textContent=T('表示・操作');readingToggle.setAttribute('aria-expanded','false');readingToggle.setAttribute('aria-controls','readingPanel');
+  const readingPanel=document.createElement('section');readingPanel.id='readingPanel';readingPanel.className='reading-panel';readingPanel.hidden=true;readingPanel.setAttribute('aria-label',T('表示と操作の設定'));
+  const readingHeading=document.createElement('strong');readingHeading.textContent=T('表示・操作');readingPanel.appendChild(readingHeading);
+  $('historyBtn').textContent=T('会話履歴を見る');readingPanel.appendChild($('historyBtn'));
+  $('autoBtn').textContent=TF('autoLabel',{on:prefs.auto});readingPanel.appendChild($('autoBtn'));
+  const speedLabel=document.createElement('label');speedLabel.setAttribute('for','textSpeed');const speedText=document.createElement('span');speedText.textContent=T('文字速度');speedLabel.appendChild(speedText);speedLabel.appendChild($('textSpeed'));readingPanel.appendChild(speedLabel);
+  const langLabel=document.createElement('label');langLabel.setAttribute('for','langSelect');const langText=document.createElement('span');langText.textContent=T('言語');const langSelect=document.createElement('select');langSelect.id='langSelect';langSelect.innerHTML='<option value="ja">日本語</option><option value="en">English</option>';langSelect.value=getLang();langSelect.onchange=()=>{I18N?.setLang(langSelect.value)};langLabel.appendChild(langText);langLabel.appendChild(langSelect);readingPanel.appendChild(langLabel);
   $('readingTools').classList.add('hidden');$('readSkipBtn')?.remove?.();document.querySelector('.topbar .actions').appendChild(readingToggle);document.querySelector('.topbar').appendChild(readingPanel);
   const closeReading=()=>{readingPanel.hidden=true;readingToggle.setAttribute('aria-expanded','false')};
   readingToggle.onclick=()=>{readingPanel.hidden=!readingPanel.hidden;readingToggle.setAttribute('aria-expanded',String(!readingPanel.hidden))};
@@ -780,14 +808,14 @@
   if(brandLogo){
     brandLogo.setAttribute('role','button');
     brandLogo.setAttribute('tabindex','0');
-    brandLogo.setAttribute('aria-label','タイトル画面へ戻る');
-    brandLogo.setAttribute('title','タイトル画面へ戻る');
+    brandLogo.setAttribute('aria-label',T('タイトル画面へ戻る'));
+    brandLogo.setAttribute('title',T('タイトル画面へ戻る'));
     const confirmReturnToTitle=()=>{
       if(modal)return;
       closeReading();
       if($('soundPanel'))$('soundPanel').hidden=true;
       $('soundSettingsBtn')?.setAttribute('aria-expanded','false');
-      openPanel('<div class="journal-head"><span class="journal-emblem" aria-hidden="true">◆</span><div><p class="journal-kicker">TITLE SCREEN</p><h2>タイトルへ戻る</h2></div></div><p>現在の進行を保存して、タイトル画面へ戻りますか？</p><div class="panel-actions"><button class="actionbtn primary" id="returnTitleYes">タイトルへ戻る</button><button class="actionbtn" id="returnTitleNo">プレイを続ける</button></div>','title-confirm');
+      openPanel(`<div class="journal-head"><span class="journal-emblem" aria-hidden="true">◆</span><div><p class="journal-kicker">TITLE SCREEN</p><h2>${esc(T('タイトルへ戻る'))}</h2></div></div><p>${esc(T('現在の進行を保存して、タイトル画面へ戻りますか？'))}</p><div class="panel-actions"><button class="actionbtn primary" id="returnTitleYes">${esc(T('タイトルへ戻る'))}</button><button class="actionbtn" id="returnTitleNo">${esc(T('プレイを続ける'))}</button></div>`,'title-confirm');
       $('returnTitleYes').onclick=()=>{saveSilent();recollectionActive=false;title()};
       $('returnTitleNo').onclick=closePanel;
     };
@@ -795,9 +823,73 @@
     brandLogo.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();confirmReturnToTitle()}});
   }
   const effectLayer=document.createElement('div');effectLayer.id='effectLayer';document.querySelector('.stage').appendChild(effectLayer);
-  const useMode=document.createElement('div');useMode.id='useMode';useMode.hidden=true;useMode.innerHTML='<span class="use-mode-name"></span><small class="use-mode-help"></small><button type="button" id="cancelUse">やめる ×</button>';document.querySelector('.stage').appendChild(useMode);
+  const useMode=document.createElement('div');useMode.id='useMode';useMode.hidden=true;useMode.innerHTML=`<span class="use-mode-name"></span><small class="use-mode-help"></small><button type="button" id="cancelUse">${esc(T('やめる ×'))}</button>`;document.querySelector('.stage').appendChild(useMode);
   const discovery=document.createElement('div');discovery.id='discoveryNote';discovery.hidden=true;discovery.setAttribute('aria-live','polite');document.querySelector('.stage').appendChild(discovery);
   const prompt=document.createElement('button');prompt.id='interactionPrompt';prompt.type='button';prompt.hidden=true;document.querySelector('.stage').appendChild(prompt);prompt.onclick=()=>{if(state.scene==='stall')observeObject('radio',{allowDuringDialogue:true})};
+
+  function setBtnLabel(btn, text, keepCount = false) {
+    if (!btn) return;
+    const icon = btn.querySelector('.nav-icon');
+    const count = keepCount ? btn.querySelector('#itemCount') : null;
+    btn.textContent = '';
+    if (icon) btn.appendChild(icon);
+    btn.appendChild(document.createTextNode(text));
+    if (count) {
+      btn.appendChild(document.createTextNode(' '));
+      btn.appendChild(count);
+    }
+  }
+
+  function syncStaticUI() {
+    if (brandLogo) {
+      brandLogo.innerHTML = `${esc(T('鼬窟'))} <small>${esc(T('千夜のある一日'))}</small>`;
+      brandLogo.setAttribute('aria-label', T('タイトル画面へ戻る'));
+      brandLogo.setAttribute('title', T('タイトル画面へ戻る'));
+    }
+    setBtnLabel($('mapBtn'), T('街へ'));
+    if ($('assistBtn')) $('assistBtn').textContent = T('探索アシスト');
+    setBtnLabel($('itemsBtn'), T('持ち物'), true);
+    setBtnLabel($('questBtn'), T('依頼帳'));
+    setBtnLabel($('saveBtn'), T('保存'));
+    if ($('soundSettingsBtn')) $('soundSettingsBtn').textContent = T('♪ 音');
+    readingToggle.textContent = T('表示・操作');
+    readingHeading.textContent = T('表示・操作');
+    readingPanel.setAttribute('aria-label', T('表示と操作の設定'));
+    if ($('historyBtn')) $('historyBtn').textContent = T('会話履歴を見る');
+    if ($('autoBtn')) $('autoBtn').textContent = TF('autoLabel', { on: prefs.auto });
+    speedText.textContent = T('文字速度');
+    langText.textContent = T('言語');
+    langSelect.value = getLang();
+    const speedMap = { slow: 'ゆっくり', normal: '標準', fast: '速い', instant: '瞬間' };
+    for (const opt of $('textSpeed').options) {
+      if (speedMap[opt.value]) opt.textContent = T(speedMap[opt.value]);
+    }
+    if ($('skipBtn')) $('skipBtn').setAttribute('aria-label', T('現在の文章をスキップ'));
+    if ($('cancelUse')) $('cancelUse').textContent = T('やめる ×');
+    const navToggle = document.querySelector('.topbar .nav-toggle');
+    if (navToggle) navToggle.textContent = T('☰ メニュー');
+  }
+
+  I18N?.onChange(() => {
+    syncStaticUI();
+    render();
+    if ($('overlay')?.classList.contains('title-screen') && !$('overlay').classList.contains('hidden')) {
+      title();
+    } else if (lastShown.intro) {
+      showIntro(true);
+    } else if (state.dialogue) {
+      const e = state.dialogue.lines[state.dialogue.index];
+      if (e) {
+        show(e.text, e.who, `event:${state.dialogue.id}:${state.dialogue.index}`, true);
+        setNext(state.dialogue.index === state.dialogue.lines.length - 1 ? '閉じる ×' : '次へ ▶');
+        revealNow();
+      }
+    } else if (lastShown.text) {
+      short(lastShown.text, lastShown.who, lastShown.observeKey, true);
+      revealNow();
+    }
+  });
+
   // Touching the still outside the dialogue panel dismisses it immediately.
   // Capture runs before the hotspot's click handler, so one tap both dismisses
   // a short inspection and activates the chosen object. Story dialogue pages
@@ -813,5 +905,6 @@
   $('cancelUse').onclick=()=>{state.selected=null;updateUseMode();saveSilent()};
   // A conversation is resumed from its saved page after returning to the same character's room.
   document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(recollectionActive&&modal){recollectionList();return}if(modal==='open'&&!$('overlay').classList.contains('ending-open'))closePanel();else if(state.selected&&!modal){state.selected=null;updateUseMode();saveSilent()}});
+  syncStaticUI();
   render();show('');title();
 })();
