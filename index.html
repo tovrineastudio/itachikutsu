@@ -757,23 +757,28 @@
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.78);
     }
 
-    /* English shell typography & compact spacing */
-    html[lang="en"] #fullscreen-rec,
-    html[lang="en"] #pwa-install-btn,
-    html[lang="en"] #save-backup-btn,
-    html[lang="en"] #pwa-update-banner,
-    html[lang="en"] #pwa-offline-badge,
-    html[lang="en"] #pwa-cache-status,
-    html[lang="en"] #rotate-guide,
-    html[lang="en"] .shell-dialog,
-    html[lang="en"] .shell-btn,
-    html[lang="en"] #fs-toast {
+    /* Latin-script (English & Spanish) shell typography & compact spacing */
+    :is(html[lang="en"], html[lang="es"]) #fullscreen-rec,
+    :is(html[lang="en"], html[lang="es"]) #pwa-install-btn,
+    :is(html[lang="en"], html[lang="es"]) #save-backup-btn,
+    :is(html[lang="en"], html[lang="es"]) #pwa-update-banner,
+    :is(html[lang="en"], html[lang="es"]) #pwa-offline-badge,
+    :is(html[lang="en"], html[lang="es"]) #pwa-cache-status,
+    :is(html[lang="en"], html[lang="es"]) #rotate-guide,
+    :is(html[lang="en"], html[lang="es"]) .shell-dialog,
+    :is(html[lang="en"], html[lang="es"]) .shell-btn,
+    :is(html[lang="en"], html[lang="es"]) #fs-toast {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       letter-spacing: 0.02em;
     }
 
-    html[lang="en"] .shell-dialog h2 {
+    :is(html[lang="en"], html[lang="es"]) .shell-dialog h2 {
       letter-spacing: 0.03em;
+    }
+
+    html[lang="es"] #fullscreen-rec {
+      font-size: 11px;
+      letter-spacing: 0.01em;
     }
   </style>
 </head>
@@ -896,7 +901,7 @@
 
   <div id="fs-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./i18n.js?v=1"></script>
+  <script src="./i18n.js?v=2"></script>
   <script src="./whole-canvas.js?v=7"></script>
   <script src="./pwa-manager.js?v=2"></script>
 </body>
