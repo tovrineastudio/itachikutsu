@@ -89,77 +89,78 @@ body .app .bottom .ramen-invite-choice{flex:0 0 auto;width:auto;min-width:0;max-
 /* Title screen language switcher (brass-and-lacquer segmented control, zero collision with footnote) */
 .title-lang-switch{display:inline-flex;align-items:center;flex-wrap:wrap;gap:2px;margin:16px 0 0 4px;padding:3px 4px;border:1px solid #b7a39070;border-radius:4px;background:#080e16d9;box-shadow:0 6px 18px #0009}
 .title-lang-label{padding:0 8px 0 6px;color:#b8aa99;font:600 10px/1 sans-serif;letter-spacing:.16em;user-select:none}
-.title-lang-switch .lang-opt{min-width:74px;min-height:31px;padding:5px 11px;border:1px solid transparent;border-radius:3px;background:transparent;color:#c9c1b5;font:600 12px/1.2 sans-serif;letter-spacing:.05em;transition:background .15s,color .15s,border-color .15s}
+.title-lang-switch .lang-opt{min-width:66px;min-height:31px;padding:5px 10px;border:1px solid transparent;border-radius:3px;background:transparent;color:#c9c1b5;font:600 12px/1.2 sans-serif;letter-spacing:.05em;transition:background .15s,color .15s,border-color .15s}
 .title-lang-switch .lang-opt:hover,.title-lang-switch .lang-opt:focus-visible{color:#fff5e6;background:#4b353085}
 .title-lang-switch .lang-opt.is-active{background:linear-gradient(135deg,#7c4538,#4d2a28);border-color:#dfb18f;color:#fff7ec;box-shadow:0 2px 8px #0008}
 @media(max-width:720px){
  .title-lang-switch{margin-top:12px}
  .title-lang-label{display:none}
- .title-lang-switch .lang-opt{min-width:66px;min-height:30px;padding:4px 8px;font-size:11px}
+ .title-lang-switch .lang-opt{min-width:60px;min-height:30px;padding:4px 7px;font-size:11px}
 }
 
 /* Reading panel compact width for language selector */
 body .reading-panel label{display:flex;align-items:center;justify-content:space-between;gap:8px;white-space:nowrap}
 body .reading-panel select{min-width:106px}
 
-/* Latin-script (English & Spanish) typography & anti-overflow discipline */
-:is(html[lang="en"],html[lang="es"]) body{font-family:"Georgia","Palatino Linotype","Book Antiqua","Times New Roman",serif}
-:is(html[lang="en"],html[lang="es"]) .overlay.title-screen .title-main{font-family:"Georgia","Palatino Linotype","Book Antiqua","Times New Roman",serif;font-size:clamp(54px,7.2vw,96px);letter-spacing:.05em;line-height:1.08}
-:is(html[lang="en"],html[lang="es"]) .title-reading{letter-spacing:.24em;font-size:clamp(11px,1.15vw,14px)}
-:is(html[lang="en"],html[lang="es"]) .title-sub{margin-top:14px;font-size:clamp(18px,2.1vw,25px);letter-spacing:.07em}
-:is(html[lang="en"],html[lang="es"]) .title-copy{margin-top:24px!important;max-width:560px;font-size:clamp(13px,1.25vw,15px);line-height:1.76!important;letter-spacing:.015em}
-:is(html[lang="en"],html[lang="es"]) .title-actions{margin-top:24px;gap:12px}
-:is(html[lang="en"],html[lang="es"]) .title-actions .actionbtn{min-width:160px;min-height:48px;padding:12px 20px;font-size:14px;letter-spacing:.07em}
-:is(html[lang="en"],html[lang="es"]) .title-footnote{letter-spacing:.07em;font-size:11px}
+/* Latin-script (English, Spanish & Brazilian Portuguese) typography & anti-overflow discipline */
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) body{font-family:"Georgia","Palatino Linotype","Book Antiqua","Times New Roman",serif}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .overlay.title-screen .title-main{font-family:"Georgia","Palatino Linotype","Book Antiqua","Times New Roman",serif;font-size:clamp(54px,7.2vw,96px);letter-spacing:.05em;line-height:1.08}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .title-reading{letter-spacing:.24em;font-size:clamp(11px,1.15vw,14px)}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .title-sub{margin-top:14px;font-size:clamp(18px,2.1vw,25px);letter-spacing:.07em}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .title-copy{margin-top:24px!important;max-width:560px;font-size:clamp(13px,1.25vw,15px);line-height:1.76!important;letter-spacing:.015em}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .title-actions{margin-top:24px;gap:12px}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .title-actions .actionbtn{min-width:160px;min-height:48px;padding:12px 20px;font-size:14px;letter-spacing:.07em}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .title-footnote{letter-spacing:.07em;font-size:11px}
 
-:is(html[lang="en"],html[lang="es"]) body .app .topbar .brand{font-size:15px!important;letter-spacing:.03em;line-height:1.3}
-:is(html[lang="en"],html[lang="es"]) body .app .topbar .brand::before{margin-right:6px;font-size:8px}
-:is(html[lang="en"],html[lang="es"]) body .app .topbar .brand small{font-size:10px;letter-spacing:.02em;line-height:1.35}
-:is(html[lang="en"],html[lang="es"]) body .app .topbar .actions .smallbtn{font-size:12px!important;letter-spacing:.02em;padding:9px 5px;gap:6px;white-space:nowrap}
-:is(html[lang="en"],html[lang="es"]) body .app .topbar .nav-toggle{font-size:13px;letter-spacing:.04em}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) body .app .topbar .brand{font-size:15px!important;letter-spacing:.03em;line-height:1.3}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) body .app .topbar .brand::before{margin-right:6px;font-size:8px}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) body .app .topbar .brand small{font-size:10px;letter-spacing:.02em;line-height:1.35}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) body .app .topbar .actions .smallbtn{font-size:12px!important;letter-spacing:.02em;padding:9px 5px;gap:6px;white-space:nowrap}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) body .app .topbar .nav-toggle{font-size:13px;letter-spacing:.04em}
 
-:is(html[lang="en"],html[lang="es"]) body .hotspot.map-entry .name{font-size:12px!important;letter-spacing:.02em;padding:4px 8px}
-:is(html[lang="en"],html[lang="es"]) body .hotspot.map-entry[data-hotspot-key="go:shop"] .name{left:22%}
-:is(html[lang="en"],html[lang="es"]) body .hotspot.map-entry[data-hotspot-key="go:park"] .name{left:20%}
-:is(html[lang="en"],html[lang="es"]) body .hotspot.map-entry[data-hotspot-key="go:clinic"] .name{left:-12%}
-:is(html[lang="en"],html[lang="es"]) body .hotspot .name{letter-spacing:.02em}
-:is(html[lang="en"],html[lang="es"]) body .app .stage .scene-label{font-size:13px!important;letter-spacing:.05em}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) body .hotspot.map-entry .name{font-size:12px!important;letter-spacing:.02em;padding:4px 8px}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) body .hotspot.map-entry[data-hotspot-key="go:shop"] .name{left:22%}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) body .hotspot.map-entry[data-hotspot-key="go:park"] .name{left:20%}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) body .hotspot.map-entry[data-hotspot-key="go:clinic"] .name{left:-12%}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) body .hotspot .name{letter-spacing:.02em}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) body .app .stage .scene-label{font-size:13px!important;letter-spacing:.05em}
 
-:is(html[lang="en"],html[lang="es"]) .bottom .log{font-family:"Georgia","Palatino Linotype","Book Antiqua","Times New Roman",serif;font-size:clamp(15px,1.4vw,18px);line-height:1.68;letter-spacing:.01em}
-:is(html[lang="en"],html[lang="es"]) .bottom .speaker{letter-spacing:.07em;font-size:12px}
-:is(html[lang="en"],html[lang="es"]) .bottom .choice{font-size:14px;line-height:1.45;letter-spacing:.01em}
-:is(html[lang="en"],html[lang="es"]) .bottom .dialogue-next .actionbtn.primary{min-width:92px;padding:9px 14px;font-size:13px;letter-spacing:.05em}
-:is(html[lang="en"],html[lang="es"]) .bottom:has(.dialogue-next:not(.hidden)) .log{padding-right:126px}
-:is(html[lang="en"],html[lang="es"]) .bottom:has(.dialogue-next:not(.hidden) .skipbtn:not([hidden])) .log{padding-right:198px}
-:is(html[lang="en"],html[lang="es"]) .app:has(.scene.prologue) .bottom .log{font-size:clamp(15px,1.35vw,18px);line-height:1.72;letter-spacing:.01em}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .bottom .log{font-family:"Georgia","Palatino Linotype","Book Antiqua","Times New Roman",serif;font-size:clamp(15px,1.4vw,18px);line-height:1.68;letter-spacing:.01em}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .bottom .speaker{letter-spacing:.07em;font-size:12px}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .bottom .choice{font-size:14px;line-height:1.45;letter-spacing:.01em}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .bottom .dialogue-next .actionbtn.primary{min-width:92px;padding:9px 14px;font-size:13px;letter-spacing:.05em}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .bottom:has(.dialogue-next:not(.hidden)) .log{padding-right:126px}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .bottom:has(.dialogue-next:not(.hidden) .skipbtn:not([hidden])) .log{padding-right:198px}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .app:has(.scene.prologue) .bottom .log{font-size:clamp(15px,1.35vw,18px);line-height:1.72;letter-spacing:.01em}
 
-:is(html[lang="en"],html[lang="es"]) .overlay:not(.title-screen) .panel h2{font-size:clamp(22px,2.5vw,28px);letter-spacing:.05em}
-:is(html[lang="en"],html[lang="es"]) .overlay:not(.title-screen) .panel h3{font-size:17px;letter-spacing:.02em;line-height:1.5}
-:is(html[lang="en"],html[lang="es"]) .overlay:not(.title-screen) .panel p{line-height:1.76;letter-spacing:.01em}
-:is(html[lang="en"],html[lang="es"]) .overlay:not(.title-screen) .panel .smallbtn,
-:is(html[lang="en"],html[lang="es"]) .overlay:not(.title-screen) .panel .actionbtn{letter-spacing:.03em;font-size:13px}
-:is(html[lang="en"],html[lang="es"]) .overlay.ending-open .ending-novel-copy{font-family:"Georgia","Palatino Linotype","Book Antiqua","Times New Roman",serif;line-height:1.72;letter-spacing:.01em}
-:is(html[lang="en"],html[lang="es"]) .leg-piece span{font-size:11px;line-height:1.25}
-:is(html[lang="en"],html[lang="es"]) body .reading-panel,
-:is(html[lang="en"],html[lang="es"]) body .sound-panel{min-width:244px}
-:is(html[lang="en"],html[lang="es"]) .song-card h2{letter-spacing:.04em}
-:is(html[lang="en"],html[lang="es"]) .song-card .song-verse{line-height:1.78;font-size:clamp(14px,1.45vw,17px)}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .overlay:not(.title-screen) .panel h2{font-size:clamp(22px,2.5vw,28px);letter-spacing:.05em}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .overlay:not(.title-screen) .panel h3{font-size:17px;letter-spacing:.02em;line-height:1.5}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .overlay:not(.title-screen) .panel p{line-height:1.76;letter-spacing:.01em}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .overlay:not(.title-screen) .panel .smallbtn,
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .overlay:not(.title-screen) .panel .actionbtn{letter-spacing:.03em;font-size:13px}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .overlay.ending-open .ending-novel-copy{font-family:"Georgia","Palatino Linotype","Book Antiqua","Times New Roman",serif;line-height:1.72;letter-spacing:.01em}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .leg-piece span{font-size:11px;line-height:1.25}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) body .reading-panel,
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) body .sound-panel{min-width:244px}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .song-card h2{letter-spacing:.04em}
+:is(html[lang="en"],html[lang="es"],html[lang="pt-BR"]) .song-card .song-verse{line-height:1.78;font-size:clamp(14px,1.45vw,17px)}
 
-/* Spanish-specific overflow safeguards (Spanish strings run 15-25% longer than English) */
-html[lang="es"] body .app .topbar .brand small{font-size:9.5px}
-html[lang="es"] body .app .topbar .actions .smallbtn{font-size:11.5px!important;gap:5px;padding:9px 4px;letter-spacing:.01em}
-html[lang="es"] body .hotspot.map-entry .name{font-size:11px!important;padding:4px 7px;letter-spacing:.01em}
-html[lang="es"] body .hotspot.map-entry[data-hotspot-key="go:shop"] .name{left:12%}
-html[lang="es"] body .hotspot.map-entry[data-hotspot-key="go:warehouse"] .name{left:auto;right:0}
-html[lang="es"] body .hotspot.map-entry[data-hotspot-key="go:stall"] .name{right:calc(100% - 14px)}
-html[lang="es"] body .hotspot.map-entry[data-hotspot-key="go:park"] .name{left:14%}
-html[lang="es"] body .hotspot.map-entry[data-hotspot-key="go:clinic"] .name{left:-14%}
-html[lang="es"] .bottom:has(.dialogue-next:not(.hidden)) .log{padding-right:134px}
-html[lang="es"] .bottom:has(.dialogue-next:not(.hidden) .skipbtn:not([hidden])) .log{padding-right:218px}
-html[lang="es"] .bottom .dialogue-next .skipbtn:not([hidden]){letter-spacing:.08em}
-html[lang="es"] body .reading-panel,
-html[lang="es"] body .sound-panel{min-width:258px}
-html[lang="es"] .leg-piece span{font-size:10.5px;line-height:1.2}
-html[lang="es"] .overlay:not(.title-screen) .panel .actionbtn{padding:9px 14px}
+/* Spanish & Portuguese overflow safeguards (Romance strings run 15-25% longer than English) */
+:is(html[lang="es"],html[lang="pt-BR"]) body .app .topbar .brand small{font-size:9.5px}
+:is(html[lang="es"],html[lang="pt-BR"]) body .app .topbar .actions .smallbtn{font-size:11.5px!important;gap:5px;padding:9px 4px;letter-spacing:.01em}
+:is(html[lang="es"],html[lang="pt-BR"]) body .hotspot.map-entry .name{font-size:11px!important;padding:4px 7px;letter-spacing:.01em}
+:is(html[lang="es"],html[lang="pt-BR"]) body .hotspot.map-entry[data-hotspot-key="go:shop"] .name{left:12%}
+:is(html[lang="es"],html[lang="pt-BR"]) body .hotspot.map-entry[data-hotspot-key="go:warehouse"] .name{left:auto;right:0}
+:is(html[lang="es"],html[lang="pt-BR"]) body .hotspot.map-entry[data-hotspot-key="go:stall"] .name{right:calc(100% - 14px)}
+:is(html[lang="es"],html[lang="pt-BR"]) body .hotspot.map-entry[data-hotspot-key="go:park"] .name{left:14%}
+:is(html[lang="es"],html[lang="pt-BR"]) body .hotspot.map-entry[data-hotspot-key="go:clinic"] .name{left:-14%}
+:is(html[lang="es"],html[lang="pt-BR"]) .bottom:has(.dialogue-next:not(.hidden)) .log{padding-right:134px}
+:is(html[lang="es"],html[lang="pt-BR"]) .bottom:has(.dialogue-next:not(.hidden) .skipbtn:not([hidden])) .log{padding-right:218px}
+:is(html[lang="es"],html[lang="pt-BR"]) .bottom .dialogue-next .skipbtn:not([hidden]){letter-spacing:.08em}
+:is(html[lang="es"],html[lang="pt-BR"]) body .reading-panel,
+:is(html[lang="es"],html[lang="pt-BR"]) body .sound-panel{min-width:258px}
+:is(html[lang="es"],html[lang="pt-BR"]) .leg-piece span{font-size:10.5px;line-height:1.2}
+:is(html[lang="es"],html[lang="pt-BR"]) .overlay:not(.title-screen) .panel .actionbtn{padding:9px 14px}
+
 
 

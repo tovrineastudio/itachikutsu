@@ -1,6 +1,6 @@
-/* Itachikutsu Multilingual Localization Layer (JA / EN / ES)
+/* Itachikutsu Multilingual Localization Layer (JA / EN / ES / PT-BR)
    - Preserves canonical Japanese prose untouched when lang === 'ja'
-   - Literary, understated noir English & Spanish tailored to each character's voice
+   - Literary, understated noir English, Spanish & Brazilian Portuguese tailored to each character's voice
    - Syncs language preference across outer shell (index.html) and game iframe (desktop-game.html)
    - Keeps all existing save data 100% compatible */
 (function (root, factory) {
@@ -11,17 +11,17 @@
   'use strict';
 
   const LANG_KEY = 'itachikutsu-lang-v1';
-  const SUPPORTED_LANGS = ['ja', 'en', 'es'];
+  const SUPPORTED_LANGS = ['ja', 'en', 'es', 'pt-BR'];
   const listeners = new Set();
 
   function normalizeLang(value) {
-    return value === 'en' || value === 'es' ? value : 'ja';
+    return SUPPORTED_LANGS.includes(value) ? value : 'ja';
   }
 
   let currentLang = 'ja';
   try {
     const saved = win && win.localStorage ? win.localStorage.getItem(LANG_KEY) : null;
-    if (saved === 'en' || saved === 'es' || saved === 'ja') currentLang = saved;
+    if (SUPPORTED_LANGS.includes(saved)) currentLang = saved;
   } catch {
     currentLang = 'ja';
   }
@@ -1388,7 +1388,686 @@
     'アプリとしてインストールする方法': 'Cómo instalar como app',
   };
 
-  const DICTS = { en: EN, es: ES };
+  // Exact Japanese -> Brazilian Portuguese dictionary (natural nationwide BR noir prose, overflow-safe UI).
+  const PT_BR = {
+    // --- Speakers ---
+    '地の文': 'Narração',
+    '千夜': 'Chiya',
+    'お辰': 'Otatsu',
+    'マサル': 'Masaru',
+    'ミコ姐': 'Miko',
+    'ヤブ先生': 'Dr. Yabu',
+    '鴨下': 'Kamoshita',
+    'あかり': 'Akari',
+    'ラジオ': 'Rádio',
+
+    // --- Title / Brand / Core UI ---
+    '鼬窟 ― 千夜のある一日 ―': 'Itachikutsu — Um Dia na Vida de Chiya',
+    '鼬窟': 'Itachikutsu',
+    'いたちくつ': '鼬窟  /  A TOCA DAS DONINHAS',
+    '千夜のある一日': 'Um Dia de Chiya',
+    '千夜の棲む街': 'A Cidade Onde Chiya Vive',
+    '壊れていたって、生きていける。': 'Mesmo quebrado, dá para continuar vivendo.',
+    'はじめる': 'Novo Jogo',
+    '続きから': 'Continuar',
+    '回想': 'Galeria',
+    'Ver.87の記録をコピーして試す': 'Copiar save Ver.87',
+    ' / 検証版': ' / Versão de Teste',
+    '記録を読み込めませんでした': 'Não foi possível carregar o save',
+    '元の記録は変更していません。': 'Seus dados salvos originais não foram alterados.',
+
+    // --- Navigation Rail & Topbar (kept concise for 112-128px rail) ---
+    '街へ': 'Mapa',
+    '探索アシスト': 'Guia',
+    '持ち物': 'Itens',
+    '依頼帳': 'Notas',
+    '保存': 'Salvar',
+    '♪ 音': '♪ Áudio',
+    '表示・操作': 'Texto',
+    '☰ メニュー': '☰ Menu',
+    'タイトル画面へ戻る': 'Voltar à tela inicial',
+    'タイトルへ戻る': 'Voltar ao título',
+    '現在の進行を保存して、タイトル画面へ戻りますか？': 'Salvar o progresso atual e voltar à tela inicial?',
+    'プレイを続ける': 'Continuar jogando',
+
+    // --- Sound & Reading Panels ---
+    '音の設定': 'Áudio',
+    '音モード': 'Som',
+    '効果音': 'Efeitos',
+    'SE音量': 'Vol. Efeitos',
+    'BGM音量': 'Vol. Música',
+    '音楽は最初の操作後に再生されます。': 'A música começa após o primeiro toque ou tecla.',
+    '表示と操作の設定': 'Opções de texto e exibição',
+    '会話履歴を見る': 'Histórico de diálogos',
+    '文字速度': 'Velocidade',
+    'ゆっくり': 'Lenta',
+    '標準': 'Normal',
+    '速い': 'Rápida',
+    '瞬間': 'Instantânea',
+    '言語': 'Idioma',
+    '会話の履歴': 'Histórico de diálogos',
+    'まだ記録はありません。': 'Ainda não há registros.',
+    '次へ ›': 'Seguir ›',
+    '次へ ▶': 'Seguir ›',
+    '閉じる ×': 'Fechar ×',
+    '閉じる': 'Fechar',
+    '駄菓子屋へ ›': 'À loja ›',
+    '駄菓子屋へ ▶': 'À loja ›',
+    'SKIP »': 'PULAR »',
+    '現在の文章をスキップ': 'Pular cena atual',
+    'やめる ×': 'Cancelar ×',
+    '戻る': 'Voltar',
+    '詳しく観察する ›': 'Observar de perto ›',
+    '詳しく観察する': 'Observar de perto',
+    'レジを操作する ›': 'Mexer na caixa ›',
+    'レジを操作する': 'Mexer na caixa',
+    '義足を組み立てる ›': 'Montar a prótese ›',
+    '義足を組み立てる': 'Montar a prótese',
+    '対象を選んで使用': 'Escolha onde usar',
+
+    // --- Scenes & Status ---
+    'お辰の駄菓子屋': 'Loja da Otatsu',
+    'マサルの屋台': 'Barraca do Masaru',
+    '鴨下の倉庫': 'Depósito Kamoshita',
+    'スナック〈白露〉': 'Bar Shiratsuyu',
+    '人体改造クリニック': 'Clínica Mod',
+    '小さな公園': 'Pequeno Parque',
+    'この街では、壊れたものが人の姿をして歩いている。': 'Nesta cidade, coisas quebradas caminham vestindo forma humana.',
+    '砂糖と機械油の匂いが、同じ店に満ちている。': 'O cheiro de açúcar e o de óleo de máquina dividem o mesmo cômodo apertado.',
+    '大鍋の湯気の向こうで、古いラジオが鳴っている。雑音に混じる女の歌声が一瞬だけ鮮明になり、すぐにかすれた。千夜はカウンターの端に目を向けた。': 'Além do vapor que sobe do caldeirão, um rádio velho chia. A voz de uma cantora corta a estática com nitidez por um instante e logo se apaga. Chiya olha para a ponta do balcão.',
+    '紙と金属に、名前と値段がつけられる場所。': 'Um lugar onde papel e metal recebem nome — e preço.',
+    '桃色の光が古い壁紙を染めている。': 'Uma luz rosada tinge o papel de parede gasto.',
+    '冷たい蛍光灯の下に、義肢が並んでいる。': 'Sob a luz fria das lâmpadas fluorescentes, próteses se alinham nas prateleiras.',
+    '青白い蛍光灯と、雨に濡れたベンチ。': 'Um poste de luz azulada e um banco molhado pela chuva.',
+    '日暮れ': 'Anoitecer',
+    '配達中': 'Em entrega',
+    '夜の帰り道': 'Volta noturna',
+    '帰路': 'Retorno',
+    '仕事終わり': 'Fim do turno',
+    '荷物を届ける': 'Entregar o pacote',
+    '受領伝票を返す': 'Devolver o recibo',
+
+    // --- Hotspots ---
+    '飴の瓶': 'Pote de balas',
+    '義指': 'Dedo protético',
+    'レジ': 'Caixa',
+    '火鉢': 'Braseiro',
+    'ラムネ瓶': 'Garrafa de ramune',
+    '紙袋・伝票': 'Saco e recibo',
+    '奥の作業場': 'Oficina dos fundos',
+    '大鍋': 'Caldeirão',
+    'ラーメン': 'Lámen',
+    '赤い提灯': 'Lanterna vermelha',
+    '義眼': 'Olho protético',
+    '再刻印装置': 'Remarcadora',
+    '都市地図': 'Mapa da cidade',
+    '伝票台': 'Mesa de recibos',
+    '医療用保管箱': 'Maleta médica',
+    '倉庫の奥': 'Fundo do depósito',
+    '化粧ポーチ': 'Nécessaire',
+    'Re:naのポスター': 'Pôster da Re:na',
+    'カラオケ機': 'Karaokê',
+    'グラス': 'Copo',
+    'カウンターの花': 'Flores do balcão',
+    '料金表': 'Tabela de preços',
+    '手術台': 'Mesa cirúrgica',
+    '義足': 'Perna protética',
+    '診療記録': 'Prontuários',
+    '蛍光灯': 'Poste de luz',
+    'ゴミ箱': 'Lixeira',
+    '水たまり': 'Poça d’água',
+    'ベンチ': 'Banco',
+    '携帯ラジオ': 'Rádio portátil',
+
+    // --- Prologue ---
+    '鼬窟《いたちくつ》――都市の片隅に見捨てられ、行き場を失った建物たちが、互いに寄りかかるようにひしめく一画。': 'Itachikutsu — um bairro abandonado à margem da cidade, onde prédios sem rumo se apinham uns contra os outros para continuar de pé.',
+    '光化学スモッグに陽は翳り、折り重なる屋根の下には薄闇が澱んでいる。軒先には義体の部品が日用品と並び、継ぎ接ぎだらけの身体が狭い路地を行き交う。どこまでが生身で、どこからが機械なのか。そんなことを気に留める者は、もういなかった。': 'A névoa tóxica encobre o sol, e a penumbra se acumula sob os telhados sobrepostos. Sob as marquises, peças de prótese dividem espaço com artigos do dia a dia, enquanto corpos remendados cruzam os becos estreitos. Onde termina a carne e onde começa a máquina? Ninguém mais se dá ao trabalho de perguntar.',
+    'そんな鼬窟で暮らす者のひとりに、千夜がいた。幼い頃にお辰に拾われ、この街で育った。今では駄菓子屋の手伝いや、表には出せない荷物の配達をしながら日々を過ごしている。': 'Entre os moradores de Itachikutsu está Chiya. Acolhida por Otatsu ainda criança, cresceu entre essas vielas. Hoje passa os dias ajudando na loja de doces e fazendo entregas que não podem aparecer à luz do dia.',
+    '錆びた屋根も、入り組んだ路地も、そこに暮らす人々も、千夜にとっては当たり前の日常だった。': 'Os telhados enferrujados, os becos labirínticos e as pessoas que vivem ali — para Chiya, tudo isso era simplesmente a rotina de todo dia.',
+
+    // --- Static Inspection Notes ---
+    '青いガラスの奥に裸電球が歪んで映っている。瓶の口には古い傷がある。昔、誰かが無理にビー玉を取り出そうとしたのだろう。お辰に見つかれば、ひどく叱られたに違いない。': 'Por trás do vidro azulado, a lâmpada nua se distorce. Há uma lasca antiga no gargalo — alguém tentou arrancar a bolinha de gude à força anos atrás. Se Otatsu tivesse pego no flagra, a bronca teria sido feia.',
+    '湯の表面が白く泡立っている。麺を上げるたび、義手の関節が低く鳴った。マサルは音がするたび、ほんの少し手首の角度を変えている。壊れた道具に、人間の方が合わせているようだった。': 'A água fervilha com espuma branca. Toda vez que ele ergue o macarrão, a junta do braço protético dá um estalo baixo, e Masaru ajusta de leve o ângulo do pulso. Parece que é o humano quem se adapta à ferramenta quebrada.',
+    '古い画面には、光だらけの都市が映っている。窓も道路も、ここよりずっと明るい。こんな場所を毎晩眺めていたら、自分のいる街が嫌になる人間もいるのかもしれない。': 'Na tela antiga, brilha uma cidade inundada de luz. As janelas e avenidas são muito mais claras do que aqui. Olhando para um lugar desses toda noite, não admira que alguém acabe odiando a própria cidade.',
+    '氷はすっかり小さくなっている。縁には口紅が残り、底には薄い酒が溜まっていた。楽しむための酒だったのか、忘れるための酒だったのか、千夜には分からない。': 'O gelo já quase derreteu por completo. Há marca de batom na borda e um resto de bebida aguada no fundo. Se era para comemorar ou para esquecer, Chiya não sabe dizer.',
+    '留め具には、何度も取り外した跡がある。白い布の下から古い金属が覗いている。ここで身体を変えた人間は、起き上がったとき、最初に何を確かめるのだろう。': 'As fivelas estão gastas de tanto serem presas e soltas. Metal antigo aparece sob o lençol branco. Quem troca de corpo nesta mesa, o que será que confere primeiro ao acordar?',
+    '青白い光が街の夜を四角く切り取っている。ここだけが特別明るいわけではない。ただ、他の明かりが遠くにあるせいで、ひどく目立っていた。': 'A luz azulada recorta um retângulo nítido na noite. Este canto nem é tão claro assim — só chama tanta atenção porque todas as outras luzes estão longe demais.',
+    '水たまりには建物の窓明かりと蛍光灯が映っている。千夜が足を動かすと、二つの光は一緒に砕けた。': 'As janelas iluminadas e a lâmpada fluorescente se refletem na poça. Quando Chiya mexe o pé, as duas luzes se despedaçam juntas.',
+    '錆びた金網の底に、雨を吸った紙くずが貼りついている。誰かにとって不要だったものが、誰にも拾われずに残っていた。ここでは、捨てられたものがすべて使い直されるわけではないらしい。': 'No fundo da tela enferrujada, restos de papel encharcados grudam no ferro. Coisas que alguém descartou e ninguém recolheu. Pelo visto, nem tudo que se joga fora aqui ganha uma segunda vida.',
+
+    // --- Scene Entry & Post-Event Shorts ---
+    '奥では、お辰が義指を磨いている。': 'Nos fundos, Otatsu está polindo um dedo protético.',
+    '紙袋と伝票を受け取ろう。': 'Melhor pegar o saco de papel e o recibo.',
+    '受領印が押された。公園の方から、遠いラジオの音がする。': 'O recibo foi carimbado. Vindo da direção do parque, um som distante de rádio corta a chuva.',
+    '古いラジオのそばには、使いかけの部品や小さな箱が置かれている。もう少し調べてみてもよさそうだ。': 'Ao lado do rádio velho há peças usadas e uma caixinha. Vale a pena dar mais uma olhada.',
+    '雨は少し弱まっていた。帰れば、お辰がまだ起きているだろう。': 'A chuva enfraqueceu um pouco. Se voltar agora, Otatsu ainda deve estar acordada.',
+    '店には誰もいない。飲みかけのグラスと、開いた化粧ポーチが残されている。': 'Não há ninguém no bar. Só um copo pela metade e uma nécessaire aberta sobre o balcão.',
+    '奥から金属を削る音が聞こえる。医者はまだ手が離せないらしい。': 'O som de metal sendo limado vem da sala dos fundos. O médico parece ocupado.',
+    '濡れたベンチには誰もいない。青白い蛍光灯が空いた座面を照らしている。': 'Não há ninguém no banco molhado. A luz azulada ilumina a madeira vazia.',
+    '青白い灯りの下、セーラー服の少女が古いラジオを胸に抱いている。': 'Sob a luz azulada, uma garota de uniforme escolar abraça um rádio velho contra o peito.',
+
+    // --- Otatsu Dialogue ---
+    '火鉢の炭は小さくなっていた。お辰はまだ義指を磨いている。千夜が戸を開けると、お辰は振り返らずに口を開いた。': 'As brasas do braseiro diminuíram. Otatsu continua polindo o dedo protético. Quando Chiya desliza a porta, ela fala sem se virar.',
+    '……帰ったのかい。随分と道草を食ったもんだね': '…Chegou, é? Deu uma bela volta pelo caminho.',
+    'ちゃんと届けたよ。ほら、受領印': 'Entreguei direitinho. Olha aqui o carimbo.',
+    '見れば分かるよ。あんたが真っ直ぐ帰ってくるほど、面白みのない子じゃないってこともね': 'Dá para ver. E também sei que você não é sem graça a ponto de voltar direto para casa.',
+    '鴨下、今週中に上物をまとめろってさ': 'O Kamoshita mandou avisar que quer peças de primeira ainda nesta semana.',
+    'お辰の手が止まる。': 'As mãos de Otatsu param.',
+    '……昔から、人に頼むときだけは景気のいい男だよ': '…Desde sempre esse sujeito só fala bonito na hora de mandar os outros trabalharem.',
+    '断れねぇのか': 'Não dá para recusar?',
+    '断るのは簡単さ。そのあと誰が困るかを考えなきゃいいんだからね': 'Recusar é fácil. Basta não se importar com quem vai pagar o pato depois.',
+    '……面倒くせぇ商売だな': '…Que negócio mais complicado.',
+    'あたしも、もう少し楽な仕事がしたかったよ。……それで、ほかには？': 'Eu também queria um ofício mais leve. …E então, mais alguma coisa?',
+    '……別に': '…Nada, não.',
+    'そうかい。じゃあ、無理に聞かないよ。話したくなったら話しな': 'Tudo bem. Não vou insistir. Quando quiser falar, fala.',
+    '千夜は火鉢のそばに座る。お辰は義指を持ち上げ、一度だけ曲げた。関節は滑らかに動いた。': 'Chiya se senta perto do braseiro. Otatsu ergue o dedo protético e o dobra uma vez. A articulação desliza suavemente.',
+    'ほら。まだ働ける。あんたも、もう少し働きな': 'Olha só. Ainda aguenta o tranco. E você também, bora trabalhar mais um pouco.',
+    '帰ってきたばっかだろ': 'Eu acabei de chegar.',
+    '配達は終わったさ。でも奥の解体はこれからだよ。……見習いなら、見るのも仕事だ': 'A entrega acabou, sim. Mas o desmonte lá nos fundos vai começar agora. …Se é aprendiz, observar também faz parte do serviço.',
+    'お辰は火箸で灰を返している。「……今日はもう休みな。仕事は明日もあるんだから」': 'Otatsu mexe nas cinzas com a pinça de ferro. “…Por hoje vai descansar. Amanhã tem serviço de novo.”',
+    '「受領印はもらったんだろうね。……少し休んでおいで。今夜はもう急ぐ仕事もないさ」': '“Conseguiu o carimbo, né? …Vai dar uma descansada. Não tem mais pressa por hoje.”',
+    '「袋を忘れて、何を届ける気だい。台の上を見な」': '“Vai entregar o quê, vento? Olha em cima do balcão.”',
+    '「紙一枚でも、ないと困る世の中なんだよ。伝票を持っていきな」': '“Neste mundo, até um pedaço de papel faz falta. Leva o recibo.”',
+    '「何をうろうろしてるんだい。鴨下を待たせると、あいつはその分だけ喋るよ」': '“O que tá fazendo aí parada? Se fizer o Kamoshita esperar, ele fala em dobro.”',
+    '鼬窟の日暮れは早い。配管が軋み、どこかで鍋が鳴る。お辰の店には砂糖と機械油の匂いが満ちていた。': 'Em Itachikutsu, a noite cai cedo. Os canos rangem e alguma panela tilinta ao longe. Dentro da loja de Otatsu, o ar se enche de açúcar e óleo de máquina.',
+    '……来たね。戸を開けたら、まず言うことがあるだろうに': '…Chegou. Quando se abre uma porta, tem uma coisa que se diz primeiro.',
+    'おはよう': 'Bom dia.',
+    '聞こえたよ。死人を起こすみたいな声だねぇ。ちゃんと寝たのかい': 'Ouvi, sim. Que voz de quem acabou de sair da cova. Você dormiu direito?',
+    '寝たよ。婆さんこそ、その指、まだいじってんのか': 'Dormi. E a senhora, ainda mexendo nesse dedo?',
+    'まだ、じゃないよ。今日も、だ。昨日直したところが今日まで持つとは限らないからね': 'Não é “ainda”, é “hoje também”. O que a gente conserta ontem nem sempre aguenta até hoje.',
+    '買い替えた方が早いだろ': 'Não era mais rápido comprar um novo?',
+    'そりゃ、あんたが買ってくれるならね。……ほら、この関節。前の持ち主がずいぶん酷使したんだろうさ。捨てるにゃ早すぎる': 'Claro, se você for pagar. …Olha essa junta. O dono anterior judiou bastante dela. Mas ainda é cedo demais para jogar fora.',
+    '物好きだな': 'A senhora tem cada mania.',
+    'そうだよ。あんたを拾ったときから、あたしゃ物好きさ': 'Tenho mesmo. Desde o dia em que te recolhi na rua.',
+    '千夜が黙ると、お辰は何事もなかったように紙袋を指した。': 'Chiya se cala. Como se nada tivesse acontecido, Otatsu aponta para o saco de papel.',
+    '鴨下のところへ持っていきな。いつもの倉庫だよ': 'Leva isso lá para o Kamoshita. No depósito de sempre.',
+    'またあいつかよ': 'Aquele cara de novo?',
+    'そんな顔するんじゃないよ。あたしだって好きで付き合ってるわけじゃないんだから': 'Não faz essa cara. Acha que eu lido com ele por prazer?',
+    'じゃあ断れよ': 'Então recusa.',
+    '断って済む商売ばかりなら、こんな年まで働いてないさ。……伝票も忘れるんじゃないよ。表だけ見て仕事をした気になるんじゃない': 'Se desse para pagar as contas recusando serviço, eu não estaria trabalhando nessa idade. …E não esquece o recibo. Não fica só olhando a frente achando que já sabe tudo.',
+    '分かってる': 'Tá, eu sei.',
+    'その口が一番信用ならないねぇ。……鴨下が何を言っても、真に受けるんじゃないよ。あいつは、人の欲しがる言葉をよく知ってる': 'Esse “eu sei” não engana ninguém. …Fale o que o Kamoshita falar, não leva a sério. Ele sabe direitinho dizer o que as pessoas querem ouvir.',
+    '別に、欲しいもんなんかねぇよ': 'Nem tem nada que eu queira mesmo.',
+    '……そうだといいけどね': '…Espero que seja verdade.',
+
+    // --- Masaru Dialogue ---
+    '……まだ腹減ってんのか': '…Ainda tá com fome?',
+    '違ぇよ。さっきのラジオ、何時までやってんだ': 'Não. Aquele programa de rádio de antes… vai até que horas?',
+    '……さあな。気になるなら、自分で聴いてけ': '…Sei lá. Se te interessa, fica aí ouvindo.',
+    '別に、あたしが聴きたいわけじゃねぇよ': 'Não é para mim.',
+    '……そうか': '…Sei.',
+    'マサルは顎だけで挨拶した。「……鍋の火を見るだけなら、金は取らねぇ」': 'Masaru cumprimenta só com um aceno de queixo. “…Só olhar o fogo do caldeirão é de graça.”',
+    '鍋が煮える音が路地の雨音をかき消している。安物の義手が柄杓を握り、湯気の向こうでマサルが顔を上げた。': 'O som do caldo fervendo abafa a chuva no beco. Uma mão protética barata segura a concha, e Masaru ergue o rosto por trás do vapor.',
+    '……なんだ。腹減ったのか': '…Que foi. Tá com fome?',
+    '客に向かって、なんだはねぇだろ': 'Belo jeito de atender um cliente.',
+    '金は': 'Tem dinheiro?',
+    'ない': 'Não.',
+    'なら、客じゃねぇな': 'Então não é cliente.',
+    '相変わらず愛想の悪い店だな': 'Simpático como sempre.',
+    '愛想で腹は膨れねぇ。……婆さんの使いか': 'Simpatia não enche barriga. …Recado da velha?',
+    '愛想で腹は膨れねぇ。……まあ座れ': 'Simpatia não enche barriga. …Vai, senta aí.',
+    '分かるのかよ': 'Como você sabe?',
+    'その袋、もう何度も見た。お前の顔より覚えてる': 'Já vi esse saco um milhão de vezes. Conheço melhor do que a tua cara.',
+    'ひでぇな': 'Nossa, pegou pesado.',
+    'マサルは義手で麺を引き上げる。関節が一度だけ引っかかった。': 'Masaru ergue o macarrão com o braço protético. A junta trava por um instante.',
+    '……腕、大丈夫か': '…Esse braço tá legal?',
+    '動いてる': 'Tá mexendo.',
+    'そういうことじゃねぇよ': 'Não foi isso que eu perguntei.',
+    'なら、どういうことだ': 'Então perguntou o quê?',
+    'だったら、黙って座ってろ': 'Então senta aí e fica quieta.',
+    'しばらくして、カウンターに丼が置かれる。': 'Pouco depois, uma tigela desliza sobre o balcão.',
+    '頼んでねぇぞ': 'Eu não pedi nada.',
+    '余りもんだ。捨てるのも面倒でな': 'É sobra. Dá trabalho jogar fora.',
+    'そんなに余るなら、作りすぎんなよ': 'Se sobra tanto, não faz demais.',
+    'お前が来ると思ってなかったからな': 'Não achei que você fosse aparecer.',
+    '……嘘つけ': '…Conta outra.',
+    '伸びるぞ': 'O macarrão vai empapar.',
+
+    // --- Miko Dialogue ---
+    'また来たの？　あんた、うちの常連になりたいわけ？': 'Voltou de novo? Tá querendo virar freguesa aqui?',
+    '鴨下のところから帰る途中だよ': 'Só passei voltando lá do Kamoshita.',
+    'ああ、あの人。……あんまり真面目に話聞かない方がいいよ。聞いてるうちに、何でも買える気になっちゃうから': 'Ah, aquele sujeito. …Melhor não dar muito ouvido para ele. Quando você vê, já começa a achar que dá para comprar qualquer coisa.',
+    '何か買ったのかよ': 'Você comprou alguma coisa dele?',
+    '……買えなかったものの方が、多いかな。ほら、そういう顔しない。せっかく可愛い顔してんだから': '…Acho que tem mais coisa que eu não consegui comprar. Ei, não faz essa cara. Desperdiça esse rostinho bonito.',
+    'ミコ姐は金属の指先を撫でた。「なに、また覗きに来たの？　ただで飲めるのはお茶までよ」': 'Miko passa a mão nas pontas metálicas dos dedos. “Que foi, veio bisbilhotar de novo? De graça aqui, só chá.”',
+    '桃色の光が古い壁紙を照らしている。ミコ姐は鏡の前で、金属製の指先の位置を直していた。': 'A luz rosada ilumina o papel de parede gasto. Diante do espelho, Miko ajeita o encaixe das pontas metálicas dos dedos.',
+    'あら、千夜じゃん。どうしたの、こんなところに。迷子？': 'Ora, olha só se não é a Chiya. Que faz por aqui? Se perdeu?',
+    '違ぇよ。ちょっと覗いただけ': 'Claro que não. Só dei uma olhada.',
+    'なーんだ。客なら一杯くらい奢らせようと思ったのに': 'Poxa. Se fosse cliente, eu ia fazer pagar pelo menos uma bebida.',
+    '客でも奢らせるのかよ': 'Você faz até cliente pagar bebida?',
+    '商売上手って言って。……あ、そこ座んないで。さっきの客がこぼしたから': 'Chama-se tino comercial. …Ah, não senta aí não. O último cliente derramou bebida.',
+    '拭けばいいだろ': 'Então limpa.',
+    '拭いたわよ。三回も。匂いは取れないの。……こういうの、慣れると自分じゃ分かんなくなるのよね': 'Já limpei, três vezes. O cheiro não sai. …Engraçado, né? Quando a gente se acostuma com um lugar, nem sente mais.',
+    'ミコ姐は指先の義体を曲げる。': 'Miko flexiona as pontas protéticas dos dedos.',
+    'ねえ、あんたさ。外に出たいとか思わないの？': 'Ei, Chiya… você nunca tem vontade de sair daqui?',
+    '別に。ここで困ってねぇし': 'Nem tanto. Me viro bem aqui.',
+    '……そっか。いいね、そういうの': '…Entendi. Que bom ter isso.',
+    '何が': 'Ter o quê?',
+    '帰る場所があるってこと。あたしなんか、この店が家なんだか職場なんだか、とっくに分かんなくなっちゃった': 'Um lugar para voltar. Eu já nem sei mais se este bar é minha casa ou meu trabalho.',
+    '二十歳だろ。まだ若ぇじゃん': 'Você só tem vinte anos. Ainda é nova.',
+    'ちょっと、そこだけ覚えてんじゃないわよ。……ま、ありがと。慰め方は下手だけどね': 'Ei, não grava só essa parte! …Mas valeu. Mesmo você sendo péssima para consolar alguém.',
+    'ミコ姐は笑ってみせる。その笑顔は、鏡に向かって何度も練習したもののように見えた。': 'Miko sorri — o tipo de sorriso que parece ter sido treinado muitas vezes diante do espelho.',
+
+    // --- Dr. Yabu Dialogue ---
+    '……番号を替えた部品って、普通に使えんのか': '…Essas peças com o número trocado funcionam normal mesmo?',
+    '番号で神経がつながるなら、俺の仕事も楽になる': 'Se número de série religasse nervo, meu trabalho seria bem mais fácil.',
+    'じゃあ、何で替えるんだよ': 'Então por que trocam?',
+    '紙の上じゃ、別物にしたいんだろう。身体は紙の通りには動かんがな': 'No papel, querem que vire outra coisa. Pena que o corpo não obedece ao que está no papel.',
+    'ヤブ先生は器具の先を布で拭った。「治すものがないなら帰れ。ここは見世物小屋じゃない」': 'O Dr. Yabu limpa a ponta de um instrumento com um pano. “Se não tem nada para consertar, vai embora. Isto aqui não é circo.”',
+    '消毒液の奥に、熱した金属の匂いがある。棚には義肢が並び、ヤブ先生は作業用の器具を片手に千夜を見た。': 'Sob o cheiro de antisséptico, paira o odor de metal aquecido. Próteses se enfileiram nas prateleiras enquanto o Dr. Yabu encara Chiya, ferramenta em punho.',
+    '患者か': 'Paciente?',
+    '違う。ちょっと見てただけだ': 'Não. Só estava olhando.',
+    '見物料は取っていない。出ていけ': 'Não cobro ingresso. Sai daqui.',
+    'ずいぶん愛想がねぇな': 'Que simpatia, hein.',
+    '愛想で神経はつながらん。……そこを触るな。消毒したばかりだ': 'Simpatia não religa nervos. …Não toca aí. Acabei de esterilizar.',
+    '千夜は棚の義足を見る。': 'Chiya olha para a perna protética na prateleira.',
+    'これ、いくらすんだ': 'Quanto custa uma dessas?',
+    'お前の小遣いで買うものじゃない': 'Mais do que a sua mesada.',
+    '小遣いじゃねぇよ。稼いでんだ': 'Não é mesada. Eu trabalho.',
+    'なら、なおさら大切に使え。金は、身体を取り替えても戻ってこん': 'Mais um motivo para guardar direito. Dinheiro não volta depois que você troca o corpo.',
+    'でも、取り替えりゃ動くようになるんだろ': 'Mas se trocar, volta a andar, né?',
+    '動くさ。動いたあと、どう生きるかまでは俺の仕事じゃない': 'Anda. Como você vai viver depois de andar não é da minha conta.',
+    '……冷てぇ医者だな': '…Que médico frio.',
+    '温かい言葉で治るなら、俺も楽ができる。……お前は今の足で帰れ。まだ使える': 'Se palavras doces curassem alguma coisa, minha vida seria bem mais fácil. …Volta para casa com as pernas que você tem. Ainda servem.',
+
+    // --- Kamoshita Dialogue ---
+    '鴨下は扇子を開いた。「おや、手ぶらかい。商売かい、世間話かい？　どっちも料金は相談に乗るよ」': 'Kamoshita abre o leque com um estalo. “Ora, de mãos vazias? Negócios ou conversa fiada? Para ambos, podemos combinar o preço.”',
+    'おや、機械が気になるかい。君もなかなか目が高いねぇ': 'Ora, interessada na máquina? Você tem bom olho.',
+    '……名前を消して、楽しいかよ': '…Apagar nomes te diverte?',
+    '楽しくはないさ。でも、名前が残ってちゃ困る人間もいるんだよ。売る方にも、買う方にもね': 'Divertido não é. Mas há gente que se complica se o nome antigo ficar — tanto quem vende quanto quem compra.',
+    '……ふーん': '…Sei.',
+    'その顔。婆さんが若いころにそっくりだ': 'Essa expressão… é a cara da velha quando era jovem.',
+    '鴨下は帳面をめくる。「婆さんによろしく。商売はね、顔を見せるところから始まるのさ」': 'Kamoshita folheia o livro-caixa. “Mande lembranças à velha. Bons negócios começam dando as caras.”',
+    '再刻印装置が低く唸っている。鴨下は扇子で首筋をあおぎながら、千夜を見つけると商売用の笑みを浮かべた。': 'A remarcadora zumbe baixo. Abanando o pescoço com o leque, Kamoshita avista Chiya e abre seu sorriso comercial.',
+    'おやおや。お辰のところの千夜ちゃんじゃないか。よく来たねぇ、わざわざこんな湿っぽいところまで': 'Ora, ora… não é a pequena Chiya lá da Otatsu? Que gentileza vir até um lugar úmido como este.',
+    '荷物。受け取れよ': 'A entrega. Pega logo.',
+    'おっと、急ぐねぇ。挨拶も値段のうちだよ。もっとも、君から挨拶料を取ったら婆さんに叱られそうだ': 'Epa, que pressa! Até o cumprimento entra no preço. Embora a velha fosse me dar uma bronca se eu cobrasse boas maneiras de você.',
+    'じゃあ黙って受け取れ': 'Então pega calado.',
+    'はいはい。……ほう、いい重さだ。婆さん、相変わらず手を抜かないねぇ': 'Calma, calma. …Hum, tem um ótimo peso. A velha nunca faz corpo mole.',
+    '鴨下は伝票を裏返す。': 'Kamoshita vira o recibo.',
+    '同じ部品でも、番号一つで値段が変わる。面白いもんだよ。昨日まで誰かの使い古しだったものが、今日からは立派な商品になる': 'A mesma peça, com um número diferente, muda completamente de preço. Curioso, não? Até ontem era coisa gasta de alguém; hoje vira mercadoria de primeira.',
+    '中身は変わんねぇだろ': 'Por dentro continua igual.',
+    'そう、中身はね。そこに気づくとは、千夜ちゃんも商売の才能がある。……ただし、世の中は中身より札を信じるんだ。名前のついてないものには、値段もつけられない': 'Sim, por dentro. Perceber isso mostra que você tem faro para negócios, Chiya. …Só que o mundo confia mais na etiqueta do que no conteúdo. O que não tem nome não pode nem receber preço.',
+    'くだらねぇな': 'Que besteira.',
+    'くだらないと思えるうちは幸せだよ。紙一枚に泣かされたことがないってことだからね': 'Aproveite enquanto pode achar isso besteira. Significa que uma folha de papel nunca te fez chorar.',
+    '鴨下の笑顔は変わらなかった。': 'O sorriso de Kamoshita não vacila.',
+    'ところで千夜ちゃん。君、自分の名前がどこに登録されてるか知ってるかい？': 'A propósito, Chiya… você sabe onde o seu próprio nome está registrado?',
+    '……仕事と関係ねぇだろ': '…Isso não tem nada a ver com o serviço.',
+    'そうとも。関係ない話だから、ただで聞いてるんだよ。仕事なら料金をいただかなくちゃ': 'Exato. Justamente por não ter nada a ver, estou perguntando de graça. Se fosse trabalho, teria que cobrar.',
+    '回りくどいんだよ': 'Você fala em círculos demais.',
+    'いやあ、商売人ってのはね、相手が何を知らないかを知るのが仕事なのさ。……安心しなよ。君の値段をつけようって話じゃない。まだね': 'Ora, o verdadeiro ofício do comerciante é saber o que o outro desconhece. …Fique tranquila. Não estou colocando preço em você. Ainda não.',
+    '千夜は受領済みの伝票を奪うように受け取った。': 'Chiya arranca o recibo carimbado da mão dele.',
+    '婆さんによろしく。上物の件、今週中に頼むって伝えておくれ': 'Mande lembranças à velha. Diga que preciso daquelas peças de primeira ainda nesta semana.',
+    '自分で言えよ': 'Fala você mesmo.',
+    '君には運ぶ仕事があるだろう？　働けるうちが花だよ。……ま、婆さんには昔から頭が上がらなくてね': 'O seu trabalho é levar recados e encomendas, não? É bom aproveitar enquanto dá para trabalhar. …Além disso, eu nunca tive coragem de bater de frente com aquela velha.',
+    '嘘くせぇ': 'Aham, sei.',
+    'はは。そこは信じてくれてもいいんだけどなぁ': 'Haha. Nessa parte você bem que podia acreditar em mim.',
+
+    // --- Akari Dialogue ---
+    'あかりはラジオを抱き直した。「ねえ、千夜。……もう少しだけ、ここにいてもいい？」': 'Akari aperta o rádio contra o peito. “Ei, Chiya… será que posso ficar aqui só mais um pouquinho?”',
+    '雨が細くなっていた。青白い蛍光灯の下、セーラー服の少女が一人、古いラジオを胸に抱えている。雑音に埋もれた歌声を、少女は懸命に聴こうとしていた。': 'A chuva afinou numa garoa leve. Sob a luz azulada do poste, uma garota de uniforme escolar abraça um rádio velho contra o peito, esforçando-se para ouvir uma voz enterrada na estática.',
+    '……こんな時間に、何してんだ': '…Que você tá fazendo aqui a essa hora?',
+    'あ、びっくりした。……ねえ、このラジオ、聴こえる？　Re:naの歌が流れてるの。さっきまで、もう少しちゃんと入ってたんだけど……': 'Ah, que susto! …Ei, você consegue ouvir esse rádio? Tá tocando uma música da Re:na. Até agora há pouco dava para ouvir um pouco melhor…',
+    '……Re:naって、さっき屋台でも言ってたな': '…Re:na? Falaram dela lá na barraca de lámen agora há pouco.',
+    '……よく分かんねぇな': '…Não dá para entender quase nada.',
+    'そっか。ここ、少しだけ電波が届くの。だから、いつも探してるんだ。いちばんよく聴こえる場所': 'É mesmo… Aqui o sinal pega um pouquinho. Por isso eu sempre fico procurando o lugar onde dá para ouvir melhor.',
+    '……あれ。また音が小さくなった。つまみは動かしてないのに': '…Ué? O som ficou baixo de novo. E eu nem mexi no botão.',
+    '……電波だけじゃねぇだろ。電池もへたってんじゃねぇの': '…Não é só o sinal, não. A pilha também deve estar no fim.',
+    'えっ、電池？　電波が悪いんだとばっかり……。でも替えなんて持ってないよ': 'Hã, a pilha? Eu achei que era só o sinal ruim… Mas eu não tenho nenhuma reserva.',
+    '試さなきゃ分かんねぇけどな': 'Só dá para saber testando.',
+    'そんなに聴きてぇのか': 'Você quer tanto assim ouvir?',
+    'うん。……向こうで歌ってる人の声が、ここまで来るんだよ。すごくない？': 'Quero. …A voz de alguém cantando lá longe atravessa tudo até chegar aqui. Não é incrível?',
+    '千夜は青白い蛍光灯を見上げる。': 'Chiya ergue os olhos para o poste de luz azulada.',
+    '鴨下の壁に貼られた地図には、外へ続く赤い線があった。紙の上では、あんなに簡単そうだった。': 'No mapa pregado na parede do Kamoshita, havia uma linha vermelha levando para fora. No papel, parecia tão simples.',
+    'ねえ、あなた、この辺の人？': 'Ei… você mora por aqui?',
+    '見た通り': 'Não dá para ver?',
+    'そっか。……私は、あかり。あかりっていうの': 'Entendi. …Eu sou a Akari. Meu nome é Akari.',
+    '……千夜': '…Chiya.',
+    '千夜。夜が入ってるんだ。……いい名前だね': 'Chiya… significa “mil noites”, né? …Que nome bonito.',
+    '普通だろ': 'É um nome normal.',
+    'そうかな。私は好き。……あ、ごめん。初めて会ったのに、勝手なこと言って': 'Acha? Eu gostei. …Ah, desculpa. Acabamos de nos conhecer e eu já fico falando um monte de coisa.',
+    '雨粒が蛍光灯を横切った。': 'Gotas de chuva cruzam o brilho azulado da lâmpada.',
+    '……濡れるぞ': '…Você vai se molhar.',
+    'うん。もうちょっとだけ。歌が終わるまで、ここにいたいの': 'É. Só mais um pouquinho. Quero ficar aqui até a música acabar.',
+
+    // --- Item Events & Use Mode ---
+    '飴を口に入れると、思っていたよりずっと甘かった。': 'Ela coloca a bala na boca. É muito mais doce do que imaginava.',
+    '……食うか': '…Quer?',
+    'え、いいの？': 'Sério? Posso mesmo?',
+    '婆さんにもらった。別に、あたしが食わなきゃいけないもんじゃねぇし': 'A velha me deu. Não é como se eu tivesse que comer.',
+    '……ありがと。なんだか、もらってばっかりだね': '…Obrigada. Parece que eu só fico ganhando coisas de você.',
+    '別に。安もんだよ': 'Nada a ver. É coisa barata.',
+    'そういうことじゃないよ': 'Não é disso que eu tô falando.',
+    'あかりは包み紙を丁寧に開き、飴を口に入れる。': 'Akari abre o papel com cuidado e coloca a bala na boca.',
+    '……甘い': '…Que doce.',
+    '飴だからな': 'É uma bala, né.',
+    'うん。……なんか、久しぶり': 'É… Fazia tempo.',
+    '……電池、替えてみるか': '…Quer testar trocar a pilha?',
+    'え、持ってるの？': 'Ué, você tem uma?',
+    '屋台の親父に押しつけられた。使えるかは知らねぇぞ': 'O cara da barraca de lámen empurrou para mim. Não sei se ainda funciona.',
+    'やってみたい。……だめだったら、ちゃんと返すから': 'Quero tentar. …Se não servir, eu te devolvo direitinho.',
+    'いらねぇって。返されても困る': 'Não precisa. Nem sei o que faria com isso.',
+    '電池を交換すると雑音が一瞬途切れ、遠くから歌声が流れてきた。「空のない街でも、声はまだ遠くへ行ける――」': 'Ao trocar a pilha, a estática se cala por um instante e uma voz distante atravessa a noite: “Mesmo numa cidade sem céu, a voz ainda pode ir longe —”',
+    '……聴こえた。今、ちゃんと聴こえたよね？': '…Deu para ouvir! Agora deu para ouvir direitinho, né?',
+    '……ああ。ちょっとだけな': '…É. Um pouquinho.',
+    'ちょっとでも、嬉しい。ありがとう、千夜': 'Mesmo um pouquinho já me deixa feliz. Obrigada, Chiya.',
+    'あかりの携帯ラジオ': 'Rádio portátil da Akari',
+    '歌声が細く途切れる。持っている乾電池を試せそうだ。': 'A voz falha num fio de som. Talvez a pilha que você carrega funcione aqui.',
+    '電池を交換する': 'Trocar a pilha',
+    'そのままにする': 'Deixar como está',
+    '……まずは、あいつに声をかけてみるか。': '…Melhor falar com ela primeiro.',
+    '……ここで使うものじゃねぇな。': '…Não é aqui que eu vou usar isso.',
+
+    // --- Register, Candy, Battery, Leg Puzzle ---
+    '古い卓上レジ': 'Caixa registradora antiga',
+    '小銭、紙片と飴玉のある引き出し': 'Gaveta com moedas, um papel dobrado e uma bala',
+    '開いた古いレジ': 'Caixa registradora antiga aberta',
+    'レジの数字操作盤': 'Teclado numérico da caixa',
+    '小銭と折り畳まれた紙片。端には古い飴玉が一つ残っている。': 'Moedas soltas e um pedaço de papel dobrado. No canto, resta uma bala antiga.',
+    '引き出しが、重い金属音を立てて開いた。': 'A gaveta se abre com um estrondo metálico pesado.',
+    '使い込まれたキーには手垢が染みている。': 'Anos de uso deixaram marcas nas teclas gastas.',
+    '中身を見る': 'Ver o interior',
+    '引き出しを閉じる': 'Fechar gaveta',
+    '引き出しを開く': 'Abrir gaveta',
+    '包み紙にくるまれた琥珀色の飴玉': 'Bala cor de âmbar embrulhada em papel azul-esverdeado',
+    '手元の飴玉': 'Bala cor de âmbar',
+    '飴玉を手に入れた': 'Pegou a bala de âmbar',
+    'さっき手に入れた飴玉が、包み紙の中で光っている。': 'A bala que você pegou antes brilha dentro do papel.',
+    '持ち物に追加された。': 'Adicionado aos itens.',
+    '古い乾電池': 'Pilha grande antiga',
+    '乾電池を手に入れた': 'Pegou a pilha antiga',
+    '太ももの外装': 'Carcaça da coxa',
+    '膝関節ユニット': 'Articulação do joelho',
+    'すねの駆動部': 'Motor da canela',
+    '足首・足部': 'Tornozelo e pé',
+    '部品を選び、輪郭の対応する位置に置いてください。': 'Escolha uma peça e posicione-a no lugar correspondente do contorno.',
+    '部品がかみ合い、義足はひとつの形になった。膝の関節が、かすかに音を立てる。': 'As peças se encaixam e a perna protética toma forma. A articulação do joelho emite um clique suave.',
+    '義足の組み立て': 'Montagem da perna protética',
+    '組み上がった義足': 'Perna protética montada',
+    'クリニックへ戻る': 'Voltar à clínica',
+    '義足の輪郭が描かれた組み立て台': 'Bancada com o contorno da perna protética',
+    '部品': 'Peças',
+    'ヒント': 'Dica',
+    '部品の形が合わないようだ。': 'Essa peça não parece encaixar aí.',
+    '位置が違うようだ。もう一度試そう。': 'Posição errada. Tente novamente.',
+
+    // --- Interactive Object Inspector & Karaoke ---
+    '琥珀色の飴玉': 'Bala cor de âmbar',
+    'お辰が持たせた小さな飴玉。まだ包み紙にくるまっている。': 'Uma pequena bala da loja de Otatsu, ainda fechada no papel.',
+    '手書き伝票': 'Recibo manuscrito',
+    '表は菓子、裏には義体部品の内訳が書かれている。': 'Na frente, doces; no verso, a lista de peças protéticas.',
+    '受領済み伝票': 'Recibo carimbado',
+    '鴨下の受領印が押された薄い紙。': 'Um papel fino com o carimbo de recebimento de Kamoshita.',
+    '人差し指ほどの小さな義指。何度も油を差した跡があり、金属の表面は部分的に磨り減っている。': 'Um pequeno dedo protético do tamanho de um indicador. Tem marcas de óleo antigo e o metal está gasto em alguns pontos.',
+    '青い虹彩の義眼が布の上に一つだけ置かれている。': 'Um único olho protético de íris azul repousa sobre o pano.',
+    '古いラジオ': 'Rádio antigo',
+    '古いラジオのつまみは、回すたびに小さく引っかかる。': 'O botão de sintonia do rádio antigo trava de leve a cada giro.',
+    '人工皮膚の手': 'Mão sintética',
+    '人間の手と見分けがつかないほど精巧な人工皮膚だ。爪の形まで丁寧に作られている。': 'Pele artificial tão bem feita que não se distingue de uma mão humana — até o formato das unhas é cuidadoso.',
+    '手首の内側には、機械的な接続端子が覗いている。どれほど人間に似せても、そこだけは機械のままだった。': 'Na parte interna do pulso, despontam conectores mecânicos. Por mais humana que pareça, ali continua sendo máquina.',
+    '夜霧の街角': 'Esquina na Névoa Noturna',
+    'ネオンの向こう側': 'Além do Neon',
+    '帰らぬ灯': 'Luz que Não Volta',
+    '停止しました': 'Parado',
+    '再生中': 'Tocando',
+    '再生終了': 'Fim da faixa',
+    '001〜003から選んでください': 'Digite de 001 a 003',
+    '番号を入力してください': 'Digite o número da faixa',
+    '001〜003を入力': 'Digite 001–003',
+    '受領済': 'RECEBIDO',
+    '表を見る': 'Ver frente',
+    '裏返す': 'Virar verso',
+    '関節を動かす': 'Mover junta',
+    'つまみを回す': 'Girar botão',
+    '選曲ボタン': 'Tocar faixa',
+    '原寸': '100%',
+    '包みを戻す': 'Reembrulhar',
+    '包みを開いて見る': 'Desembrulhar',
+    'ラジオの音を聴く': 'Ouvir o rádio',
+    '依頼帳に記録した': 'Anotado nas Notas',
+    '手首の接続端子を確認した': 'Observou o conector do pulso',
+    '医療用保管箱を開いた': 'Abriu a maleta médica',
+    '人工皮膚の手を観察した': 'Observou a mão sintética',
+    '閉じた医療用保管箱': 'Maleta médica fechada',
+    '人工皮膚の手を観察': 'Observar mão sintética',
+    '金属の留め具が小さく鳴った。': 'As travas metálicas estalam ao abrir.',
+    '人工皮膚の手が収められた開いた保管箱': 'Maleta aberta contendo uma mão sintética',
+    '柔らかな布の上に、人間のものと見まがう手が収められている。': 'Sobre um pano macio, repousa uma mão que parece perfeitamente humana.',
+    '古い画面には、光だらけの都市が映っている。': 'Uma cidade coberta de luzes brilha na tela antiga.',
+    '開いた包み紙と飴玉': 'Bala de âmbar desembrulhada',
+    '品物': 'Item',
+
+    // --- Act / Exploration Descriptions & Dialogues ---
+    '菓子の袋に見えるが、中には冷たい金属が収まっている。まず、お辰の話を聞こう。': 'Parece um saco de doces, mas há metal frio lá dentro. Melhor falar com Otatsu primeiro.',
+    'ベビーカステラの紙袋と手書き伝票を受け取った。菓子にしては硬いものが袋の底で触れ合った。': 'Pegou o saco de Baby Castella e o recibo manuscrito. No fundo do saco, algo duro demais para ser bolo tilinta.',
+    'ガラス瓶の底に、飴玉が残っている。砂糖が裸電球の光を返していた。': 'Restam algumas balas no fundo do pote de vidro; o açúcar reflete a luz da lâmpada nua.',
+    '義指が小さく曲がる。朝には引っかかっていた関節が、今は滑らかに動いていた。お辰は得意そうな顔をしない。': 'O dedo protético se curva de leve. A junta que travava de manhã agora desliza sem esforço. Otatsu nem faz cara de orgulho.',
+    '鴨下なら、この指にも新しい番号を打つのだろう。お辰は前の持ち主の癖を残したまま直していた。同じ部品を扱っていても、二人の見ているものは違うらしい。': 'Kamoshita gravaria um número novo até neste dedo. Otatsu o consertou deixando intactos os vícios do antigo dono. Lidam com as mesmas peças, mas enxergam coisas bem diferentes.',
+    '人差し指ほどの小さな義指。何度も油を差した跡があり、金属の表面は部分的に磨り減っている。新品にはない、人間の手に似た不揃いさがあった。': 'Um pequeno dedo protético, gasto onde o óleo foi passado várias vezes. Tem uma irregularidade parecida com a de uma mão humana, que peça nova nenhuma tem.',
+    '炭は小さくなったが、灰の下に赤い火が残っている。お辰は火箸で一度だけ灰を返した。': 'O carvão diminuiu, mas brasas vermelhas ainda resistem sob as cinzas. Otatsu vira as cinzas uma vez com a pinça.',
+    '炭が赤く燃えている。お辰はこの火を消さない。店の客が途絶えても、修理の仕事は終わらないからだ。': 'As brasas queimam num vermelho firme. Otatsu nunca deixa esse fogo apagar — mesmo quando somem os clientes, o trabalho de conserto nunca termina.',
+    '奥の作業場には、瓶や工具が青い明かりの下に並んでいる。油を拭った布が一枚、戸口に掛けられていた。店先の甘い匂いは、ここまでは届かない。': 'Na oficina dos fundos, frascos e ferramentas se alinham sob uma luz azulada. Um pano manchado de óleo pende junto à porta. O cheiro doce da loja não chega até aqui.',
+    '路地に面した赤い提灯が、熱い湯気に揺れている。煤けた紙の継ぎ目から灯りが漏れ、雨に濡れた壁をぼんやり染めていた。': 'A lanterna vermelha virada para o beco balança no vapor quente. A luz escapa pelas frestas do papel encardido e tinge suavemente a parede molhada pela chuva.',
+    'カウンターに生けられた小さな花。花弁の端は乾きかけているのに、水だけは新しい。誰かが今夜も替えたのだろう。': 'Pequenas flores num copo sobre o balcão. As pontas das pétalas já secam, mas a água está limpa — alguém trocou hoje de novo.',
+    '鴨下の背後には、青い灯りの残る倉庫の奥が続いている。積まれた木箱には番号しかなく、何が入っているのかは書かれていない。向こうで金属の触れ合う音がした。': 'Atrás de Kamoshita, o depósito se estende na penumbra azulada. As caixas empilhadas trazem apenas números, sem dizer o que guardam. Lá no fundo, peças de metal se chocam.',
+    '湯気の立つ醤油ラーメン。マサルに何を言われるか分からない。': 'Um lámen de shoyu fumegante. Melhor não mexer sem saber o que Masaru diria.',
+    '丼の中で醤油色のスープが揺れている。千夜は箸を取ると、しばらく喋らずに食べ続けた。マサルはそれを急かさない。': 'O caldo escuro de shoyu ondula na tigela. Chiya pega os hashis e come em silêncio por um tempo. Masaru não a apressa.',
+    '……いただきます': '…Com licença.',
+    '……ああ': '…Hum.',
+    '空の丼には、まだ醤油の香りが残っていた。': 'A tigela vazia ainda guarda o aroma quente do caldo de shoyu.',
+    '……今夜の特集は、Re:na。新曲からお届けします……空のない街でも、声はまだ遠くへ行ける――': '“…O especial desta noite é com Re:na, começando pelo novo single… Mesmo numa cidade sem céu, a voz ainda pode ir longe —”',
+    '……何だよ、いいところで': '…Ah, bem na melhor parte.',
+    '聴いてたのか': 'Tava ouvindo?',
+    '別に。勝手に切れただけだろ': 'Não. Cortou sozinho.',
+    'そりゃ悪かったな。ラジオに言っとく': 'Foi mal, então. Vou dar um recado pro rádio.',
+    '……ラジオが気になるのか。さっきから妙に見てるな': '…Que foi com esse rádio? Tá encarando faz tempo.',
+    '音、途中で切れただろ。電池か？': 'O som cortou no meio. É a pilha?',
+    'こいつは配線が怪しい。……替えの乾電池なら、横の箱に一本転がってるがな': 'Esse aí tá com o fio ruim. …Se quer pilha reserva, tem uma jogada naquela caixa do lado.',
+    '使わねぇのかよ': 'Você não usa?',
+    'このラジオには合わねぇ。捨てるのも面倒でな': 'Não serve nesse rádio. E dá trabalho jogar fora.',
+    'ラジオの隣に古い乾電池が転がっている。表面の文字はほとんど消えているが、まだ使えるようだった。': 'Ao lado do rádio há uma pilha grande antiga. As letras quase sumiram, mas parece ainda ter carga.',
+    'これ、まだ使えんのか': 'Isso ainda funciona?',
+    'たぶんな。うちのラジオにゃ合わねぇ': 'Deve funcionar. No meu rádio não cabe mesmo.',
+    '捨てりゃいいだろ': 'Então joga fora.',
+    '婆さんに聞かせてやりてぇ台詞だな。持ってけ': 'Queria ver você falar isso na frente da velha. Leva logo.',
+    '古いラジオから、途切れ途切れに街のニュースが聞こえてくる。替えの乾電池は、もうポケットの中にある。': 'O rádio antigo solta notícias da cidade aos trancos. A pilha reserva já está no seu bolso.',
+    '古いラジオから、途切れ途切れに街のニュースが聞こえてくる。': 'O rádio antigo solta notícias da cidade em fragmentos cortados pela estática.',
+    '化粧は顔を飾るためだけのものではない。この店では、疲れていない顔を作るためにも使うのだろう。': 'Maquiagem não serve só para enfeitar. Neste bar, serve também para montar um rosto que não pareça cansado.',
+    '使いかけの口紅が何本も並んでいる。色は違うのに、どれも同じくらい減っていた。': 'Vários batons usados se alinham lado a lado. Cores diferentes, mas todos gastos quase na mesma altura.',
+    'Re:na。さっき屋台のラジオで聞いた名前だ。声は雑音に隠れていたのに、顔だけはこんなにはっきり見える。': 'Re:na — o nome que saiu do rádio na barraca. A voz se perdia na estática, mas o rosto aqui aparece nítido demais.',
+    '壁の女は欠点のない顔で笑っている。街のどこにもいない種類の人間に見えた。': 'A mulher na parede sorri com um rosto sem defeitos — o tipo de pessoa que não existe em lugar nenhum deste bairro.',
+    '声帯チップ交換、48,000。顔面皮膜補正、72,000。感情波安定化補助、15,000。分割払いの利息についても細かな字で書かれている。': 'Troca de chip vocal: 48.000. Enxerto facial: 72.000. Estabilizador emocional: 15.000. Em letras miúdas, os juros do parcelamento.',
+    '声帯チップ交換、48,000。顔面皮膜補正、72,000。感情波安定化補助、15,000。分割払いの利息についても細かな字で書かれている。 ミコ姐は口紅で顔を作っていた。ここでは顔そのものを作り替える。': 'Troca de chip vocal: 48.000. Enxerto facial: 72.000. Estabilizador emocional: 15.000. Em letras miúdas, os juros do parcelamento. Miko monta um rosto com batom; aqui trocam o rosto inteiro.',
+    '部品が組み上がった義足が、棚の明かりを受けている。膝の関節は静かに収まっていた。': 'A perna protética montada reflete a luz da prateleira, com a junta do joelho perfeitamente encaixada.',
+    '机に古い記録が重ねられている。名前の部分には紙が被せてあった。千夜は誰のものか確かめずに離れた。': 'Prontuários antigos se empilham sobre a mesa, com papéis cobrindo os nomes. Chiya se afasta sem conferir de quem são.',
+    '「……そこは見せもんじゃない。人の身体のことは、本人が話すまで知らん顔をしてやれ」': '“…Isso aí não é para ficar olhando. Sobre o corpo dos outros, finja que não sabe até a pessoa querer contar.”',
+    '金属に刻まれた番号を削り、新しい番号を打つための機械。床には細かな削り屑が落ちている。昨日までの名前を消し、新しい名前を与える仕事だ。': 'Uma máquina feita para lixar números gravados no metal e cunhar novos. Limalhas finas cobrem o chão. O ofício de apagar o nome de ontem para dar um nome novo.',
+    '壁には古い都市地図が貼られている。鼬窟は地図の端に小さく描かれていた。外の都市まで道路が伸びている。紙の上では、どこへ行くのも簡単そうだった。': 'Um mapa antigo da cidade cobre a parede. Itachikutsu não passa de um cantinho apertado na margem, com estradas se estendendo até a cidade lá fora. No papel, ir a qualquer lugar parece fácil.',
+    '青い虹彩の義眼が布の上に一つだけ置かれている。昔は何を見ていた目なのだろう。': 'Um único olho protético de íris azul repousa sobre o pano. O que será que ele costumava ver?',
+    '青い虹彩の義眼が布の上に一つだけ置かれている。昔は何を見ていた目なのだろう。 この目にも前の持ち主の癖が残っているのだろうか。': 'Um único olho protético de íris azul repousa sobre o pano. O que será que ele costumava ver? Será que este olho também guarda os hábitos de quem o usava antes?',
+    'ベンチの木材が、誰かの重みを受けて小さく軋んでいる。': 'A madeira do banco range baixinho sob o peso de alguém.',
+    '古い木の表面には雨が細い筋を作っている。誰かが座るたびに軋みそうなベンチだった。': 'A chuva desenha fios finos na madeira gasta. Parece um banco que range toda vez que alguém se senta.',
+    '少女はラジオに耳を澄ませている。先に声をかけた方がよさそうだ。': 'A garota presta atenção ao rádio. Melhor falar com ela primeiro.',
+    'つまみの周りは擦り減り、裏蓋には何度も開け閉めした跡がある。つまみは動いていないのに音が痩せ、歌声が消えかける。電池も弱っているのかもしれない。': 'A volta do botão está gasta e a tampa traseira mostra marcas de ter sido aberta muitas vezes. Sem ninguém mexer, o som enfraquece até a voz quase sumir. A pilha deve estar acabando.',
+    '義眼について記録した': 'Anotou sobre o olho protético',
+    '義指について記録した': 'Anotou sobre o dedo protético',
+    '再刻印装置について記録した': 'Anotou sobre a remarcadora',
+    '都市地図について記録した': 'Anotou sobre o mapa da cidade',
+    '料金表について記録した': 'Anotou sobre a tabela de preços',
+
+    // --- Items & Inventory ---
+    'ベビーカステラの紙袋': 'Saco de Baby Castella',
+    '「ベビーカステラ」と印刷された紙袋。金属がかすかに鳴る。': 'Um saco amarelo onde se lê “Baby Castella”. Metal tilinta baixinho lá dentro.',
+    'マサルの屋台でもらった替えの乾電池。まだ使えそうだ。小型のラジオなどに入れられる。': 'Uma pilha reserva dada na barraca do Masaru. Parece ainda ter carga — serve em um rádio pequeno.',
+    '品物を選ぶと、調べたり使ったりできる。': 'Selecione um item para examinar ou usar.',
+    'ポケットには何も入っていない。': 'Seus bolsos estão vazios.',
+    '誰かに渡す': 'Entregar a alguém',
+    '使う': 'Usar',
+    '食べる': 'Comer',
+    '持ち物へ戻る': 'Voltar aos itens',
+    '公園のラジオに使えそうだ。': 'Parece servir no rádio do parque.',
+    '誰かに渡せるかもしれない。': 'Talvez dê para dar a alguém.',
+
+    // --- Re:na Song Lyrics ---
+    'ガラスの夜に踊れ': 'Dance na Noite de Vidro',
+    '作詞・作曲：Re:na': 'Letra e música: Re:na',
+    '割れたショーウィンドウにネオンが散って笑う。\nひび割れた未来でも、今は眩しすぎて。\n触れたら切れる光の粒、指先から零れてもいい。\n壊れるほどに、自由を信じたい。': 'Na vitrine quebrada, o neon se espalha e ri.\nMesmo um futuro rachado brilha forte demais agora.\nCacos de luz que cortam ao toque — que escorram dos meus dedos.\nMesmo que me quebre, quero acreditar na liberdade.',
+    'ガラスの夜に踊れ。砕けるまで構わない。\n痛みより強いリズム、この瞬間だけ生きたい。\nガラスの夜に踊れ。夢が血に変わるまで、\n声を枯らし叫んで、光の中で消えたい。': 'Dance na noite de vidro, não importa se despedaçar.\nNum ritmo mais forte que a dor, só quero viver este instante.\nDance na noite de vidro, até o sonho virar sangue.\nGritar até perder a voz e sumir dentro da luz.',
+    '流れるテールライトが星座みたいに繋がる。\n止まらない心拍を、街に刻みつけて。\n触れたら消える泡のように、永遠は望まなくていい。\n壊れるほどに、輝きを選びたい。': 'Faróis vermelhos deslizam e se ligam como constelações,\nGravando na cidade um pulsar que não para.\nComo espuma que some ao toque, não preciso do eterno.\nMesmo que me quebre, vou escolher o brilho.',
+    '眠らない街で、誰かを探す。\n届かない光でも、触れたいと願う。\n──砕けてもいい、光の中で踊るだけ。': 'Numa cidade que não dorme, procuro alguém.\nMesmo à luz inalcançável, desejo tocar.\n— Que se quebre, só quero dançar dentro da luz.',
+
+    // --- Journal / Quest Modal ---
+    'お辰の話を聞く': 'Falar com Otatsu',
+    '紙袋と伝票を受け取る': 'Pegar o saco e o recibo',
+    '鴨下の倉庫へ届ける': 'Entregar no depósito Kamoshita',
+    '受領伝票を持ち帰る': 'Levar o recibo de volta',
+    'お辰に受領伝票を返す': 'Devolver o recibo a Otatsu',
+    '今日の仕事は終わった': 'O serviço de hoje terminou',
+    '駄菓子屋の店主は、何か仕事を用意しているようだ。': 'A dona da loja de doces parece ter um serviço pronto para você.',
+    '店先に用意された荷物を確かめよう。': 'Confira a encomenda deixada no balcão.',
+    '倉庫の主人なら荷物の行き先を知っている。': 'O dono do depósito está esperando a entrega.',
+    '受領印のある伝票を、お辰に見せよう。': 'Mostre o recibo carimbado a Otatsu na loja.',
+    '仕事はひと区切り。まだ街を歩いてもいい。': 'O serviço acabou por hoje. Ainda dá para caminhar pela cidade.',
+    '鴨下への届け物': 'Entrega para Kamoshita',
+    'お辰への配達報告': 'Relato da entrega para Otatsu',
+    '現在の目的': 'Objetivo atual',
+    '次の行動のヒント': 'Dica',
+    '完了': 'Concluído',
+    '未完了': 'Pendente',
+    '完了した依頼': 'Serviços concluídos',
+    '見聞きしたこと': 'O que viu e ouviu',
+    'まだ何も書かれていない。': 'Ainda não há nada anotado.',
+    'お辰は古い義指を直している': 'Otatsu continua consertando dedos protéticos antigos',
+    '紙袋の中身は菓子ではない': 'O que há no saco não são doces',
+    '屋台でRe:naの歌が流れた': 'Ouviu uma música da Re:na no rádio da barraca',
+    'マサルにラーメンをごちそうになった': 'Masaru serviu uma tigela de lámen',
+    '〈白露〉では笑顔も仕事になる': 'No Shiratsuyu, até o sorriso faz parte do trabalho',
+    'Re:naのポスターを見た': 'Viu o pôster da Re:na na parede',
+    '身体を変えるには高い金がかかる': 'Trocar de corpo custa caro demais',
+    '再刻印装置は識別番号を変える': 'A remarcadora altera os números de série',
+    '外の都市と鼬窟を結ぶ道を見た': 'Viu a estrada ligando Itachikutsu à cidade lá fora',
+    '公園の青白い蛍光灯': 'A luz azulada do poste no parque',
+    '公園であかりと出会った': 'Conheceu Akari no pequeno parque',
+    'あかりのラジオは電池が弱っているらしい': 'A pilha do rádio da Akari parece estar fraca',
+    'マサルの屋台には替えの電池がある': 'Há uma pilha reserva na barraca do Masaru',
+    'マサルから替えの電池をもらった': 'Ganhou uma pilha reserva do Masaru',
+    'あかりのラジオを直した': 'Consertou o rádio portátil da Akari',
+    'あかりに飴玉を渡した': 'Deu a bala de âmbar para Akari',
+    'ENDING A「解体」を見届けた': 'Presenciou o ENDING A: “Desmonte”',
+    'ENDING B「ありふれた日々」を見届けた': 'Presenciou o ENDING B: “Dias Comuns”',
+
+    // --- Endings & Recollection ---
+    '解体': 'Desmonte',
+    'ありふれた日々': 'Dias Comuns',
+    '解体台の前で、千夜は小さな金属の指関節を見つめていた。': 'Diante da bancada de desmonte, Chiya encara uma pequena articulação metálica de dedo.',
+    '天井には三つの裸電球。冷たい白光がコンクリートの壁を照らし、湿った空気には鉄と薬品の臭気が漂っている。台の上には分解途中の義体が横たわり、剥き出しになった人工筋肉から透明な潤滑液が滴っていた。': 'Três lâmpadas nuas pendem do teto. A luz branca e fria ilumina as paredes de concreto, enquanto o ar úmido cheira a ferro e produtos químicos. Sobre a bancada jaz um corpo protético parcialmente desmontado; dos músculos artificiais expostos pinga um lubrificante transparente.',
+    '先ほどまで、その指は誰かの身体に繋がっていた。\n千夜が手の中の部品を傾けると、磨かれた爪の表面に自分の顔がかすかに映る。額に張りついた髪も、油に汚れた頬も、歪んだ金属の中ではひどく曖昧だった。': 'Até minutos atrás, aquele dedo fazia parte do corpo de alguém.\nQuando Chiya inclina a peça na palma da mão, seu próprio rosto se reflete de leve na unha polida — os fios colados na testa e a bochecha suja de óleo ficam turvos no metal distorcido.',
+    '背後では年配の作業員が、外した部品を仕分けている。\n《都市流通》《部品再生》《処分待ち》\n金属片が箱の底に落ちるたび、乾いた響きが室内を渡った。壁際の端末には、短い文字列が並んでいる。': 'Atrás dela, um funcionário mais velho separa as peças retiradas.\n[CIRCULAÇÃO URBANA]  [RECONDICIONAR]  [DESCARTE]\nA cada peça que cai no fundo das caixas, um estalo seco ecoa pela sala. No terminal junto à parede, rótulos curtos desfilam na tela.',
+    '《適合B級》《再刻印可》《識別痕なし》\n最後の項目に、千夜の視線が留まった。\n識別痕なし。\nかつて誰のものだったのか、それを知る手がかりはもう残されていない。名前を失った部品は、いずれ別の身体に組み込まれ、また誰かの指として動き始めるのだろう。': '[COMPATIBILIDADE CLASSE B]  [REMARCÁVEL]  [SEM REGISTRO DE ID]\nO olhar de Chiya se detém no último item.\nSem registro de ID.\nNão sobrou nenhum vestígio de a quem pertenceu. Sem nome, essa peça logo será encaixada em outro corpo e voltará a se mover como o dedo de outra pessoa.',
+    '千夜は金属の爪を、親指の腹でそっと撫でた。\nそのとき、背後の扉がわずかに開いた。隙間から赤い光が差し込み、床に細長い筋を描く。戸口にはお辰が立っていた。': 'Chiya passa a ponta do polegar de leve sobre a unha metálica.\nNesse instante, a porta atrás dela se abre uma fresta. Uma luz vermelha entra pelo vão, traçando uma faixa fina no chão. Otatsu está parada na soleira.',
+    '「……どうだい。少しは目が慣れたかね」\n千夜は振り返らず、手元の部品を眺めたまま答える。\n「……まだ、よく見えねぇ」\nお辰は小さく鼻を鳴らした。笑ったようにも、ため息をついたようにも聞こえた。\n「それでいいのさ。慣れるんじゃないよ。慣れたら壊れる」': '“…E aí? Os olhos já estão se acostumando?”\nSem se virar, Chiya responde encarando a peça na mão.\n“…Ainda não dá para ver direito.”\nOtatsu solta um som baixo pelo nariz — meio riso, meio suspiro.\n“Assim que é bom. Não se acostuma, não. Quem se acostuma acaba quebrando.”',
+    '年老いた声が、金属の匂いの中に静かに沈んだ。お辰は台の上に残された義体へ目を向けた。その皺の深い顔には、いつもの商売人めいた笑みがない。\n「どれだけ綺麗に磨いたってね、誰かの一部だったことまで消しちゃいけないよ」': 'Sua voz envelhecida se acomoda em silêncio no cheiro de ferro. Otatsu olha para a estrutura deixada sobre a bancada; do rosto vincado sumiu o sorriso de comerciante de sempre.\n“Por mais que você lustre uma peça, nunca pode apagar o fato de que ela já foi parte de alguém.”',
+    '千夜は答えず、手の中の指関節をもう一度傾けた。爪の縁に残された小さな傷が、白い光を受けて浮かび上がった。': 'Chiya não responde. Inclina mais uma vez a articulação do dedo. Na borda da unha, um pequeno arranhão antigo reluz sob a luz branca.',
+    'マサルの屋台には、まだ明かりが灯っていた。\n雨上がりの路地を抜け、千夜と暁里が暖簾をくぐる。煮立ったスープの匂いが湿った空気に混じり、冷えた頬を撫でた。鍋の前に立っていたマサルは、二人の顔を交互に見て、わずかに眉を上げる。': 'A luz da barraca do Masaru ainda está acesa.\nAtravessando o beco após a chuva, Chiya e Akari passam sob a cortina. O aroma do caldo quente se mistura ao ar úmido e aquece seus rostos gelados. De pé diante do caldeirão, Masaru olha de uma para a outra e ergue de leve a sobrancelha.',
+    '「……おいおい、今日は連れがいるのか」\n「醤油、二つ」\n千夜が短く告げると、マサルは呆れたように鼻を鳴らした。\n「聞いちゃいねぇな。まあいい、そこ座ってろ」\n暁里が小さく笑う。千夜は構わずカウンターに腰を下ろし、濡れた袖口を払った。': '“…Opa, trouxe companhia hoje?”\n“Dois de shoyu.”\nCom a resposta seca de Chiya, Masaru solta um bufo resignado.\n“Nem me ouviu. Tá bom, sentem aí.”\nAkari dá uma risadinha baixa. Sem ligar, Chiya se senta no balcão e sacode a água da manga.',
+    'マサルはそれ以上何も聞かず、鍋に向き直った。湯の中で麺がほぐれ、白い湯気が裸電球の光を曇らせる。義手が鍋の縁に触れるたび、かすかな金属の響きがした。やがて、二杯のラーメンが並んだ。': 'Masaru não pergunta mais nada e volta ao caldeirão. O macarrão se solta na água fervente e o vapor branco embaça a luz da lâmpada nua. Sempre que sua mão protética encosta na borda, ouve-se um leve toque metálico. Logo, duas tigelas de lámen ficam lado a lado.',
+    '千夜はさっさと箸を割り、麺をすすり始める。暁里は丼から立ちのぼる湯気を眺め、それから隣の横顔に目を向けた。\n「……何だよ。食わねぇのか」\n「ううん、食べる」\n暁里も箸を取った。熱い麺を少しずつ口に運ぶと、目元がふわりと緩む。': 'Chiya logo separa os hashis e começa a comer. Akari observa o vapor subir da tigela e depois olha para o perfil ao lado.\n“…Que foi? Não vai comer?”\n“Vou, sim.”\nAkari também pega os hashis. Ao levar o macarrão quente à boca aos poucos, seu olhar se suaviza.',
+    '「……おいしい。あったかいね」\n「そりゃ、ラーメンだからな」\n暁里は小さく笑った。千夜は何も言わず、残った麺をすすった。': '“…Que gostoso. E tão quentinho.”\n“Claro, é lámen.”\nAkari sorri baixinho. Chiya não diz nada e continua comendo.',
+    'カウンターの端には、古い携帯ラジオが置かれている。さっきまで流れていたRe:naの歌は、もう聞こえない。今は鍋の煮える気配と、ときおり触れ合う食器の響きばかりが、狭い屋台を満たしていた。': 'Na ponta do balcão repousa o rádio portátil antigo. A música da Re:na já não toca mais. Agora, apenas o borbulhar do caldeirão e o tilintar ocasional da louça preenchem a pequena barraca.',
+    '暁里はラジオに一度だけ目をやると、再び千夜の方を向いた。\n「……ねえ、また来てもいいかな。こうして、二人で」\n千夜は麺をすすり、ゆっくりと飲み込んだ。\n「……好きにしろよ。別に、減るもんじゃねぇし」\n暁里は一瞬きょとんとして、それから嬉しそうに笑った。': 'Akari lança um breve olhar ao rádio e se volta novamente para Chiya.\n“…Ei, será que a gente pode voltar outra vez? Assim, nós duas?”\nChiya termina o bocado e engole devagar.\n“…Faz o que quiser. Não vai me custar nada mesmo.”\nAkari pisca surpresa por um segundo e então abre um sorriso radiante.',
+    '頭上の裸電球が、二人の横顔を橙色に照らしていた。路地の向こうでは誰かが怒鳴り、古い配管からは相変わらず水が滴っている。': 'Acima delas, a lâmpada nua banha seus rostos numa luz alaranjada. Lá no fundo do beco alguém grita, e dos canos antigos a água continua pingando como sempre.',
+    '届け物の報告を終えた': 'Entrega relatada',
+    '奥の部屋で、解体が始まる。': 'O desmonte começa na sala dos fundos.',
+    'お辰は作業場の方へちらりと目を向けた。': 'Otatsu lança um breve olhar em direção à oficina.',
+    '奥の解体室へ行く': 'Ir à sala de desmonte',
+    'まだ街を歩く': 'Andar mais pela cidade',
+    '“解体”の作業が始まる合図だった。お辰は視線を上げずに言う。': 'Era o sinal de que o “desmonte” estava começando. Otatsu fala sem erguer o olhar.',
+    '行ってみな。見習いなら、目で覚えな。': 'Vai lá ver. Aprendiz aprende olhando.',
+    '千夜は無言でうなずき、奥の部屋へ向かう。提灯の赤が背に映り、扉の隙間で揺れた。一歩、闇に吸い込まれる。': 'Chiya assente em silêncio e caminha para a sala dos fundos. O vermelho da lanterna reflete em suas costas e tremula na fresta da porta. Um passo, e a escuridão a envolve.',
+    'あかりは、もう音のしないラジオを大切そうに抱えている。': 'Akari segura com carinho o rádio agora silencioso.',
+    'ラーメンに誘う': 'Chamar para comer lámen',
+    'もう少し街を歩く': 'Andar um pouco mais',
+    '……腹、減ったな。ラーメンでも食うか。おごってやるよ': '…Deu fome. Vamos comer um lámen? Eu pago.',
+    'えっ、いいの？　会ったばかりなのに、悪いよ': 'Sério? A gente acabou de se conhecer, fico sem graça…',
+    '別に。嫌ならいいけど': 'Tanto faz. Se não quiser, deixa.',
+    '嫌じゃない！　……じゃあ、お言葉に甘えちゃおうかな': 'Eu quero, sim! …Então vou aceitar o convite.',
+    'ラジオから流れていた歌が終わっても、あかりはしばらく黙っていた。千夜がラーメンに誘うと、あかりは弾むように立ち上がった。二人は濡れた路地を、マサルの屋台へ向かって歩き出す。': 'Mesmo depois que a música termina, Akari fica em silêncio por um tempo. Quando Chiya a chama para comer lámen, ela se levanta animada. As duas seguem juntas pelo beco molhado rumo à barraca do Masaru.',
+    '一度見届けた結末を読み返せる。': 'Releia os finais que você já presenciou.',
+    '読み返す ›': 'Rever ›',
+    '未到達の結末': 'Final bloqueado',
+    '？？？': '???',
+    'まだ記録されていない': 'Ainda não registrado',
+    '残りのエンディングをスキップ': 'Pular o restante do final',
+    'スチル準備中': 'Ilustração',
+    '回想一覧へ': 'Voltar à Galeria',
+    '街へ戻る': 'Voltar ao Mapa',
+
+    // --- Save / Load / Reset ---
+    '記録を残した': 'Progresso salvo',
+    '街を歩いた道と、交わした言葉をこのブラウザに保存した。': 'Os caminhos percorridos e as palavras trocadas foram salvos neste navegador.',
+    '次はタイトルの「続きから」で再開できる。': 'Na próxima vez, escolha “Continuar” na tela inicial.',
+    '保存データがありません': 'Nenhum save encontrado',
+    '読み込めるVer.3.0の記録がありません。': 'Não há nenhum registro compatível da Ver.3.0 neste navegador.',
+    'はじめから': 'Recomeçar',
+    'Ver.3.0の現在の進行が失われます。やり直しますか？　以前の試作版の保存データは残ります。': 'O progresso atual da Ver.3.0 será perdido. Deseja recomeçar? Os dados de versões de teste anteriores permanecem intactos.',
+    'やめる': 'Cancelar',
+
+    // --- Outer Shell (index.html, whole-canvas.js, pwa-manager.js) ---
+    '◆ 全画面でのプレイ推奨': '◆ Tela cheia recomendada',
+    'アプリとしてインストール': 'Instalar app',
+    'セーブデータ引継ぎ': 'Transferir save',
+    '横画面でのプレイをおすすめします': 'Modo paisagem recomendado',
+    '端末を横向きにすると、画面いっぱいに見やすく快適にプレイできます。': 'Gire o aparelho na horizontal para jogar em tela cheia com mais conforto.',
+    '端末を横向きにしてください': 'Gire o aparelho para a horizontal',
+    '横画面・全画面で快適にプレイできます。': 'Jogue com conforto em tela cheia na horizontal.',
+    'このまま続ける': 'Continuar assim',
+    '全体': 'Ajustar',
+    'オフライン動作中（キャッシュ使用）': 'Modo offline (cache)',
+    '◆ 新しいバージョンが利用可能です（セーブデータは維持されます）': '◆ Nova versão disponível (seus dados salvos serão mantidos)',
+    '今すぐ更新': 'Atualizar agora',
+    'あとで': 'Depois',
+    '更新中...': 'Atualizando...',
+    '大画面（全画面）でプレイする方法': 'Como jogar em tela cheia',
+    'iPhone / iPad のブラウザーではボタンからの全画面切替に対応していないため、ホーム画面に追加して起動するとアドレスバーなしの大画面でプレイできます。': 'Navegadores no iPhone e iPad não permitem ativar tela cheia por botão. Adicione o jogo à Tela de Início para jogar sem a barra de endereços.',
+    '画面下の共有ボタン（□↑）をタップ': 'Toque no botão Compartilhar (□↑) no Safari',
+    '「ホーム画面に追加」を選択して追加': 'Selecione “Adicionar à Tela de Início” e toque em Adicionar',
+    'ホーム画面の「鼬窟」アイコンから起動': 'Abra pelo ícone “Itachikutsu” na Tela de Início',
+    'このまま通常表示でプレイを続けることもできます。': 'Você também pode continuar jogando normalmente no navegador.',
+    '閉じてプレイを続ける': 'Fechar e jogar',
+    'セーブデータの引継ぎ・バックアップ': 'Backup e transferência de save',
+    '進行状況・エンディング解放・音量や文字設定をまとめて書き出し／復元できます。iPhone の Safari とホーム画面アプリ間のデータ移行にも使えます。': 'Exporte ou restaure seu progresso, finais desbloqueados e ajustes de áudio e texto. Também serve para transferir dados entre o Safari e o app na Tela de Início no iPhone.',
+    '書き出したバックアップ内容がここに表示されます。復元時はバックアップ文字列を貼り付けてください。': 'O texto exportado aparece aqui. Para restaurar, cole o backup e toque em Restaurar.',
+    'JSON保存': 'Salvar JSON',
+    'コピー': 'Copiar',
+    'ファイル読込': 'Abrir arquivo',
+    '貼り付けから復元': 'Restaurar texto',
+    '全画面表示を解除': 'Sair da tela cheia',
+    '全画面表示に切り替え（全画面でのプレイ推奨）': 'Ativar tela cheia (recomendado)',
+    '全画面表示に切り替え': 'Ativar tela cheia',
+    '全画面表示の解除に失敗しました。ESCキーでも解除できます。': 'Não foi possível sair da tela cheia. Você também pode pressionar ESC.',
+    'ホーム画面のWebアプリとして大画面表示中です。': 'Em execução como aplicativo da Tela de Início.',
+    'お使いのブラウザーは全画面表示に対応していません。通常表示のままプレイできます。': 'Este navegador não oferece suporte a tela cheia. Você pode jogar normalmente.',
+    'この環境では全画面表示を開始できませんでした。通常表示のままプレイできます。': 'Não foi possível ativar a tela cheia aqui. Você pode jogar normalmente.',
+    '全画面表示に切り替えられませんでした。通常表示のままプレイできます。': 'Não foi possível alternar a tela cheia. Você pode jogar normalmente.',
+    'アプリのインストールを開始しました。ホーム画面から起動できます。': 'Instalação iniciada. Você poderá abrir pela Tela de Início.',
+    '「鼬窟」をアプリとしてインストールしました。': 'Itachikutsu foi instalado como aplicativo.',
+    'オフライン準備：端末容量制限のため一部のみ保存': 'Cache offline: salvo parcialmente (limite de espaço)',
+    'オフラインプレイ準備完了': 'Pronto para jogar offline',
+    '保存されたセーブデータはまだありません。読み込み欄にバックアップを貼り付けて復元できます。': 'Ainda não há dados salvos. Cole um backup acima para restaurar.',
+    '保存領域の読み込みに失敗しました。': 'Não foi possível ler o armazenamento do navegador.',
+    '書き出せるセーブデータがありません。': 'Não há dados salvos para exportar.',
+    'セーブデータをファイルに書き出しました。': 'Dados salvos exportados em arquivo JSON.',
+    '書き出しに失敗しました。': 'Falha ao exportar.',
+    'コピーできるセーブデータがありません。': 'Não há dados salvos para copiar.',
+    'バックアップ文字列をコピーしました。': 'Backup copiado para a área de transferência.',
+    'コピーできませんでした。テキスト欄から手動でコピーしてください。': 'Não foi possível copiar automaticamente. Copie manualmente pelo campo de texto.',
+    '形式が正しくないため読み込めませんでした。正しいバックアップ内容を確認してください。': 'Formato de backup inválido. Verifique o texto colado.',
+    '選択したファイルを読み込めませんでした。': 'Não foi possível ler o arquivo selecionado.',
+    'iPhone / iPad にアプリとして追加': 'Adicionar à Tela de Início (iPhone / iPad)',
+    'アプリとしてインストールする方法': 'Como instalar como app',
+  };
+
+  const DICTS = { en: EN, es: ES, 'pt-BR': PT_BR };
 
   function getLang() {
     return currentLang;
@@ -1455,6 +2134,29 @@
   }
 
   function tf(key, vars = {}) {
+    if (currentLang === 'pt-BR') {
+      switch (key) {
+        case 'useModeName': return `Usando: ${vars.item || 'Item'}`;
+        case 'registerKeyAria': return `Digitar ${vars.digit}`;
+        case 'legSlotAria': return `Encaixe para ${vars.name}`;
+        case 'legPlaced': return `${vars.name} se encaixa com um estalo firme.`;
+        case 'legSelected': return `${vars.name} selecionado. Toque no local correspondente no contorno.`;
+        case 'paperAlt': return vars.back ? 'Verso do recibo (lista de peças protéticas)' : 'Frente do recibo (nota de doces)';
+        case 'paperDetail':
+          return vars.back
+            ? 'Verso — Lista de peças: Carcaça ocular, tampa de terminal neural, chip bruto (0,7 un.). Números finos escritos à mão.'
+            : 'Frente — Nota de doces: Baby Castella (1 pct.), balas sortidas. Um leve aroma de açúcar impregna o papel.';
+        case 'karaokeReadout': return `Número: ${vars.code}`;
+        case 'karaokeBtnAria': return `Botão ${vars.label}`;
+        case 'endingStillAlt': return `Ilustração de ${vars.title}`;
+        case 'autoLabel': return `AUTO: ${vars.on ? 'ON' : 'OFF'}`;
+        case 'journalStatus': return `Entrega: ${vars.delivery ? 'Concluída' : 'Pendente'}  /  Relato: ${vars.report ? 'Concluído' : 'Pendente'}`;
+        case 'backupCount': return `${vars.count} registro(s)/ajuste(s) encontrado(s).`;
+        case 'backupRestored': return `${vars.count} registro(s) restaurado(s). Recarregando...`;
+        case 'cacheProgress': return `Salvando dados offline… ${vars.pct}%`;
+        default: return '';
+      }
+    }
     if (currentLang === 'es') {
       switch (key) {
         case 'useModeName': return `Usando: ${vars.item || 'Objeto'}`;
@@ -1522,6 +2224,27 @@
   }
 
   function installGuideHtml(mode) {
+    if (currentLang === 'pt-BR') {
+      if (mode === 'ios') {
+        return (
+          '<p>No iPhone e iPad, instale o jogo pela opção “Adicionar à Tela de Início” do Safari.</p>' +
+          '<ol>' +
+          '<li>Toque no botão Compartilhar (□↑) na parte inferior (ou superior direita) do Safari</li>' +
+          '<li>Escolha “Adicionar à Tela de Início” e toque em Adicionar</li>' +
+          '<li>Abra pelo ícone “Itachikutsu” na Tela de Início para jogar em tela cheia sem barra de endereços</li>' +
+          '</ol>' +
+          '<p class="pwa-note">Obs.: No iOS, o Safari e o app da Tela de Início guardam os dados separadamente. Use “Transferir save” abaixo para mover seu progresso.</p>'
+        );
+      }
+      return (
+        '<p>A instalação direta por este botão não está disponível neste navegador ou o app já está instalado.</p>' +
+        '<ol>' +
+        '<li>PC (Chrome / Edge): Clique no ícone de instalação na barra de endereços ou abra o menu e escolha “Instalar aplicativo”</li>' +
+        '<li>Android (Chrome): Toque no menu (⋮) → “Instalar aplicativo” ou “Adicionar à tela inicial”</li>' +
+        '<li>Outros navegadores (Firefox etc.): Você pode jogar normalmente direto no navegador</li>' +
+        '</ol>'
+      );
+    }
     if (currentLang === 'es') {
       if (mode === 'ios') {
         return (
@@ -1610,5 +2333,5 @@
     if (win.document) applyDocumentLang(win.document);
   }
 
-  return { LANG_KEY, SUPPORTED_LANGS, EN, ES, getLang, setLang, onChange, t, tf, installGuideHtml };
+  return { LANG_KEY, SUPPORTED_LANGS, EN, ES, PT_BR, getLang, setLang, onChange, t, tf, installGuideHtml };
 });
