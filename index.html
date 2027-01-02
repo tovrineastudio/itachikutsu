@@ -780,6 +780,44 @@
       font-size: 11px;
       letter-spacing: 0.01em;
     }
+
+    /* Traditional Chinese (Taiwan) native UI sans-serif font stack */
+    html[lang="zh-TW"] #fullscreen-btn,
+    html[lang="zh-TW"] #fullscreen-rec,
+    html[lang="zh-TW"] #pwa-install-btn,
+    html[lang="zh-TW"] #save-backup-btn,
+    html[lang="zh-TW"] #pwa-update-banner,
+    html[lang="zh-TW"] #pwa-update-now,
+    html[lang="zh-TW"] #pwa-update-later,
+    html[lang="zh-TW"] #pwa-offline-badge,
+    html[lang="zh-TW"] #pwa-cache-status,
+    html[lang="zh-TW"] #rotate-guide,
+    html[lang="zh-TW"] #rotate-dismiss,
+    html[lang="zh-TW"] .shell-dialog,
+    html[lang="zh-TW"] .shell-btn,
+    html[lang="zh-TW"] #fs-toast {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", "LiHei Pro", system-ui, sans-serif;
+    }
+
+    /* Korean (ko-KR) native UI sans-serif font stack & word-boundary wrapping */
+    html[lang="ko-KR"] #fullscreen-btn,
+    html[lang="ko-KR"] #fullscreen-rec,
+    html[lang="ko-KR"] #pwa-install-btn,
+    html[lang="ko-KR"] #save-backup-btn,
+    html[lang="ko-KR"] #pwa-update-banner,
+    html[lang="ko-KR"] #pwa-update-now,
+    html[lang="ko-KR"] #pwa-update-later,
+    html[lang="ko-KR"] #pwa-offline-badge,
+    html[lang="ko-KR"] #pwa-cache-status,
+    html[lang="ko-KR"] #rotate-guide,
+    html[lang="ko-KR"] #rotate-dismiss,
+    html[lang="ko-KR"] .shell-dialog,
+    html[lang="ko-KR"] .shell-btn,
+    html[lang="ko-KR"] #fs-toast {
+      font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", "NanumGothic", system-ui, sans-serif;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
   </style>
 </head>
 <body>
@@ -901,7 +939,7 @@
 
   <div id="fs-toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="./i18n.js?v=3"></script>
+  <script src="./i18n.js?v=5"></script>
   <script src="./whole-canvas.js?v=7"></script>
   <script src="./pwa-manager.js?v=2"></script>
 </body>
